@@ -48,7 +48,7 @@
         }
       },
       "targets": [
-        { "refId": "A", "expr": "sum(rate(pmbok_http_requests_total{status=~\"5..\"}[1m])) / clamp_min(sum(rate(pmbok_http_requests_total[1m])), 1e-9)" }
+        { "refId": "A", "expr": "(sum(rate(pmbok_http_requests_total{status=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(pmbok_http_requests_total[1m])), 1e-9)" }
       ]
     },
     {

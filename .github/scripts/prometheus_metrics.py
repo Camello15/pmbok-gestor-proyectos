@@ -11,7 +11,7 @@ WINDOW = "1m"
 
 QUERIES = {
     "latency_p95_s": f"histogram_quantile(0.95, sum by (le) (rate(pmbok_http_request_duration_seconds_bucket[{WINDOW}])))",
-    "error_rate": f'sum(rate(pmbok_http_requests_total{{status=~"5.."}}[{WINDOW}])) / clamp_min(sum(rate(pmbok_http_requests_total[{WINDOW}])), 1e-9)',
+    "error_rate": f'(sum(rate(pmbok_http_requests_total{{status=~"5.."}}[{WINDOW}])) or vector(0)) / clamp_min(sum(rate(pmbok_http_requests_total[{WINDOW}])), 1e-9)',
     "rps": f"sum(rate(pmbok_http_requests_total[{WINDOW}]))",
     "memory_peak_bytes": "max(pmbok_php_memory_peak_bytes)",
     "requests_total": "sum(pmbok_http_requests_total)",
