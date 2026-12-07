@@ -22,4 +22,4 @@ docker login ghcr.io
 export APP_KEY=base64:...   # php artisan key:generate --show
 docker compose pull && docker compose up -d
 ```
-Cambia `image:` del servicio `app` por `ghcr.io/xavicrip/pmbok-gestor-proyectos:latest`, quita `build:` y define `METRICS_TOKEN` (y el mismo token en `prometheus.yml`).
+Cambia `image:` del servicio `app` por `ghcr.io/Camello15/pmbok-gestor-proyectos:latest`, quita `build:` y define `METRICS_TOKEN` (y el mismo token en `prometheus.yml`).

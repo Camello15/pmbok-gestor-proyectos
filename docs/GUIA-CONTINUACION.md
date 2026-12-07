@@ -2,7 +2,7 @@
 
 ## 1. Preparar el equipo (una sola vez)
 ```bash
-git clone https://github.com/xavicrip/pmbok-gestor-proyectos.git
+git clone https://github.com/Camello15/pmbok-gestor-proyectos.git
 cd pmbok-gestor-proyectos
 docker compose up -d --build          # app en http://localhost:8000 (pmo@demo.test / password)
 

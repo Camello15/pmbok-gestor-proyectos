@@ -2,7 +2,7 @@
 
 ## Levantar el entorno local
 ```bash
-git clone https://github.com/xavicrip/pmbok-gestor-proyectos.git
+git clone https://github.com/Camello15/pmbok-gestor-proyectos.git
 cd pmbok-gestor-proyectos
 docker compose up -d --build
 ```
@@ -25,7 +25,7 @@ vendor/bin/pint --test && vendor/bin/phpstan analyse
 ```
 
 ## Configurar SonarCloud (una sola vez, dueño del repo)
-1. Entrar en https://sonarcloud.io con GitHub e importar `xavicrip/pmbok-gestor-proyectos`. Desactivar "Automatic Analysis" (el análisis lo hace el pipeline).
+1. Entrar en https://sonarcloud.io con GitHub e importar `Camello15/pmbok-gestor-proyectos`. Desactivar "Automatic Analysis" (el análisis lo hace el pipeline).
 2. Ajustar `sonar.organization` y `sonar.projectKey` en `sonar-project.properties` si SonarCloud asigna otros.
 3. En *My Account → Security*, generar un token.
 4. En GitHub: *Settings → Secrets and variables → Actions → New repository secret* → `SONAR_TOKEN`. (Solo si se usa un SonarQube propio: `SONAR_HOST_URL`.)
