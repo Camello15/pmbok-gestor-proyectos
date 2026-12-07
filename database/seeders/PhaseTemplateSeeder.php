@@ -25,9 +25,9 @@ class PhaseTemplateSeeder extends Seeder
      */
     public const CATALOG = [
         // Inicio · spec 004 (Cristina)
-        [P::Inicio, 'acta_constitucion', 'Acta de constitución', D::EnfoqueCicloVida, true, false, '004'],
-        [P::Inicio, 'registro_interesados', 'Registro de interesados (poder/interés)', D::Interesados, true, false, '004'],
-        [P::Inicio, 'aprobacion_sponsor', 'Aprobación del acta por el sponsor', D::Interesados, true, false, '004'],
+        [P::Inicio, 'acta_constitucion', 'Acta de constitución', D::EnfoqueCicloVida, true, true, '004'],
+        [P::Inicio, 'registro_interesados', 'Registro de interesados (poder/interés)', D::Interesados, true, true, '004'],
+        [P::Inicio, 'aprobacion_sponsor', 'Aprobación del acta por el sponsor', D::Interesados, true, true, '004'],
 
         // Planificación · spec 006 (Cristina)
         [P::Planificacion, 'enfoque_desarrollo', 'Enfoque de desarrollo (predictivo, ágil o híbrido)', D::EnfoqueCicloVida, true, false, '006'],

@@ -8,8 +8,10 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\PhaseTransitionController;
+use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDeliverableController;
+use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +44,22 @@ Route::middleware('auth')->group(function () {
         ->name('projects.transitions.store');
     Route::post('/proyectos/{project}/paso-de-fase/decision', [PhaseTransitionController::class, 'decide'])
         ->name('projects.transitions.decide');
+
+    // Spec 004 · fase de Inicio (acta de constitución e interesados)
+    Route::post('/proyectos/{project}/acta', [ProjectCharterController::class, 'store'])
+        ->name('projects.charter.store');
+    Route::post('/proyectos/{project}/acta/enviar', [ProjectCharterController::class, 'submit'])
+        ->name('projects.charter.submit');
+    Route::post('/proyectos/{project}/acta/aprobar', [ProjectCharterController::class, 'approve'])
+        ->name('projects.charter.approve');
+    Route::post('/proyectos/{project}/acta/rechazar', [ProjectCharterController::class, 'reject'])
+        ->name('projects.charter.reject');
+    Route::post('/proyectos/{project}/interesados', [StakeholderController::class, 'store'])
+        ->name('projects.stakeholders.store');
+    Route::patch('/proyectos/{project}/interesados/{stakeholder}', [StakeholderController::class, 'update'])
+        ->name('projects.stakeholders.update');
+    Route::delete('/proyectos/{project}/interesados/{stakeholder}', [StakeholderController::class, 'destroy'])
+        ->name('projects.stakeholders.destroy');
 
     // Spec 002 y 003 · administración (solo Superadmin)
     Route::prefix('admin')->name('admin.')->middleware('role:superadmin')->group(function () {

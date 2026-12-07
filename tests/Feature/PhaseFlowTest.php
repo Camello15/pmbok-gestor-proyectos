@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\Phase;
 use App\Models\PhaseTemplate;
 use App\Models\Project;
+use App\Services\PhaseService;
 use Tests\TestCase;
 
 /**
@@ -23,9 +24,9 @@ class PhaseFlowTest extends TestCase
         // Con entregables pendientes la solicitud se rechaza.
         $this->post("/proyectos/{$project->id}/paso-de-fase")->assertSessionHasErrors('transition');
 
+        $phaseService = app(PhaseService::class);
         foreach (['acta_constitucion', 'registro_interesados', 'aprobacion_sponsor'] as $key) {
-            $this->patch("/proyectos/{$project->id}/entregables/{$key}", ['completed' => 1, 'evidence' => 'doc'])
-                ->assertSessionHasNoErrors();
+            $phaseService->completeDeliverable($project, $key, $manager, 'doc');
         }
 
         $this->post("/proyectos/{$project->id}/paso-de-fase", ['comment' => 'Inicio terminado'])
