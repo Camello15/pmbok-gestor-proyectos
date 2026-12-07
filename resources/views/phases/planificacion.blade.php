@@ -373,3 +373,176 @@
         </div>
     @endif
 </section>
+@php
+    $budgetItems = \App\Models\BudgetItem::where('project_id', $projectId)->orderBy('month')->get();
+    $budgetSummary = app(\App\Services\PlanningService::class)->budgetSummary($project);
+    $baselines = \App\Models\Baseline::where('project_id', $projectId)->orderByDesc('version')->get();
+    $isLocked = $baselines->isNotEmpty();
+    $canEditBaselineScope = $canManage && ! $isLocked;
+@endphp
+
+<section class="card mb-6" aria-labelledby="presupuesto-titulo">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+            <h2 id="presupuesto-titulo" class="text-lg font-semibold">4. Presupuesto por partidas y curva planificada (PV)</h2>
+            <p class="text-sm text-slate-600">Dominio PMBOK: Planificación · Presupuesto Hasta la Conclusión (BAC): <strong>USD {{ number_format($budgetSummary['bac'], 2) }}</strong></p>
+        </div>
+        @if ($isLocked)
+            <span class="badge bg-amber-100 text-amber-900">Congelado por Línea Base v{{ $baselines->first()->version }}</span>
+        @endif
+    </div>
+
+    @error('budget')
+        <div role="alert" class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-900">{{ $message }}</div>
+    @enderror
+
+    @if ($canEditBaselineScope)
+        <form method="POST" action="{{ route('projects.planning.budget.store', $project) }}" class="mb-6 space-y-4 rounded border border-slate-200 bg-slate-50/60 p-4">
+            @csrf
+            <h3 class="font-semibold">Registrar partida presupuestaria</h3>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div>
+                    <label for="f-budget-cat" class="form-label">Categoría <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <select id="f-budget-cat" name="category" class="form-input" required>
+                        @foreach (\App\Models\BudgetItem::CATEGORIES as $catKey => $catLabel)
+                            <option value="{{ $catKey }}">{{ $catLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <x-field name="month" label="Mes planificado (AAAA-MM)" type="month" required />
+                <x-field name="amount" label="Monto (USD)" type="number" step="0.01" min="0" required />
+            </div>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <x-field name="description" label="Descripción de la partida" required />
+                <div>
+                    <label for="f-budget-act" class="form-label">Actividad vinculada (opcional)</label>
+                    <select id="f-budget-act" name="activity_id" class="form-input">
+                        <option value="">— Sin vincular —</option>
+                        @foreach ($activities as $act)
+                            <option value="{{ $act->getKey() }}">{{ $act->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="f-budget-wbs" class="form-label">Paquete EDT vinculado (opcional)</label>
+                    <select id="f-budget-wbs" name="wbs_item_id" class="form-input">
+                        <option value="">— Sin vincular —</option>
+                        @foreach ($wbsItems as $wbs)
+                            <option value="{{ $wbs->getKey() }}">EDT {{ $wbs->code }} · {{ $wbs->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Agregar partida</button>
+        </form>
+    @endif
+
+    @if ($budgetSummary['by_month'] !== [])
+        <div class="mb-4 rounded border border-slate-200 bg-slate-50 p-3">
+            <h3 class="mb-2 text-sm font-semibold">Curva de costo planificado por mes (PV mensual)</h3>
+            <div class="flex flex-wrap gap-3 text-sm">
+                @foreach ($budgetSummary['by_month'] as $m => $val)
+                    <span class="rounded bg-white px-3 py-1 shadow-xs"><strong>{{ $m }}:</strong> USD {{ number_format($val, 2) }}</span>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
+    @if ($budgetItems->isEmpty())
+        <p class="text-slate-700">Aún no hay partidas presupuestarias registradas.</p>
+    @else
+        <div class="overflow-x-auto">
+            <table class="table-base">
+                <thead>
+                    <tr>
+                        <th scope="col">Mes</th>
+                        <th scope="col">Categoría</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col">Actividad</th>
+                        <th scope="col">Monto (USD)</th>
+                        @if ($canEditBaselineScope)<th scope="col">Acciones</th>@endif
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($budgetItems as $bItem)
+                        <tr>
+                            <td class="font-mono">{{ $bItem->month }}</td>
+                            <td>{{ $bItem->categoryLabel() }}</td>
+                            <td>{{ $bItem->description }}</td>
+                            <td>{{ $bItem->activity_id ? ($activityMap->get($bItem->activity_id)?->name ?? '—') : '—' }}</td>
+                            <td class="font-semibold">{{ number_format($bItem->amount, 2) }}</td>
+                            @if ($canEditBaselineScope)
+                                <td>
+                                    <form method="POST" action="{{ route('projects.planning.budget.destroy', [$project, $bItem]) }}"
+                                          data-confirm="¿Eliminar esta partida presupuestaria?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-danger">Eliminar</button>
+                                    </form>
+                                </td>
+                            @endif
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</section>
+
+<section class="card mb-6" aria-labelledby="lineas-base-titulo">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+            <h2 id="lineas-base-titulo" class="text-lg font-semibold">5. Aprobación y congelamiento de líneas base</h2>
+            <p class="text-sm text-slate-600">Alcance, cronograma y costo versionados e inmutables (contrato con EVM)</p>
+        </div>
+        @if ($isLocked)
+            <span class="badge bg-green-100 text-green-900">Vigente: Versión {{ $baselines->first()->version }}</span>
+        @else
+            <span class="badge bg-slate-100 text-slate-800">Sin aprobar</span>
+        @endif
+    </div>
+
+    @error('baseline')
+        <div role="alert" class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-900">{{ $message }}</div>
+    @enderror
+
+    @if ($canManage && ! $isLocked)
+        <form method="POST" action="{{ route('projects.planning.baselines.approve', $project) }}" class="mb-6 space-y-3 rounded border border-blue-200 bg-blue-50/40 p-4"
+              data-confirm="Al aprobar la línea base v1, la EDT/backlog, actividades y presupuesto quedarán bloqueados contra edición directa. ¿Continuar?">
+            @csrf
+            <x-field name="reason" label="Motivo o acta de aprobación de líneas base" value="Línea base inicial aprobada" required />
+            <button type="submit" class="btn-primary">Aprobar y congelar líneas base (v1)</button>
+        </form>
+    @elseif ($isLocked)
+        <div class="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+            Las líneas base están congeladas. Para modificar alcance, cronograma o presupuesto utiliza una <strong>solicitud de cambio</strong> en Seguimiento y Control.
+        </div>
+    @endif
+
+    @if ($baselines->isNotEmpty())
+        <div class="overflow-x-auto">
+            <table class="table-base">
+                <thead>
+                    <tr>
+                        <th scope="col">Versión</th>
+                        <th scope="col">Fecha aprobación</th>
+                        <th scope="col">Aprobada por</th>
+                        <th scope="col">BAC (USD)</th>
+                        <th scope="col">Motivo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($baselines as $bl)
+                        <tr>
+                            <td class="font-semibold">v{{ $bl->version }}</td>
+                            <td>{{ $bl->approved_at }}</td>
+                            <td>{{ $bl->approved_by }}</td>
+                            <td class="font-semibold">{{ number_format($bl->bac, 2) }}</td>
+                            <td>{{ $bl->reason }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</section>

@@ -79,6 +79,12 @@ Route::middleware('auth')->group(function () {
         ->name('projects.planning.activities.update');
     Route::delete('/proyectos/{project}/planificacion/actividades/{activity}', [PlanningController::class, 'destroyActivity'])
         ->name('projects.planning.activities.destroy');
+    Route::post('/proyectos/{project}/planificacion/presupuesto', [PlanningController::class, 'storeBudget'])
+        ->name('projects.planning.budget.store');
+    Route::delete('/proyectos/{project}/planificacion/presupuesto/{budgetItem}', [PlanningController::class, 'destroyBudget'])
+        ->name('projects.planning.budget.destroy');
+    Route::post('/proyectos/{project}/planificacion/lineas-base/aprobar', [PlanningController::class, 'approveBaseline'])
+        ->name('projects.planning.baselines.approve');
 
     // Spec 002 y 003 · administración (solo Superadmin)
     Route::prefix('admin')->name('admin.')->middleware('role:superadmin')->group(function () {

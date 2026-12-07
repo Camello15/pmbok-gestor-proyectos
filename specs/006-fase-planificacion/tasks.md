@@ -8,10 +8,10 @@
 - [x] **T005** Actualizar PhaseTemplateSeeder.php con auto = true en los entregables de Planificación y verificar Pint + PHPUnit + Larastan.
 
 ## Entrega 2 (PR 2): Presupuesto y Líneas Base inmutables
-- [ ] **T006** [TDD] Crear tests/Feature/Planificacion/BudgetAndBaselineTest.php cubriendo: cálculo de BAC y planned_value_by_month (presupuesto), aprobación de línea base v1 (lineas_base), bloqueo de edición en EDT/actividades/presupuesto tras aprobar línea base (SC-002) y continuidad de edición en riesgos/RACI/comunicaciones.
-- [ ] **T007** Crear modelos BudgetItem y Baseline siguiendo el contrato JSON con la Spec 008.
-- [ ] **T008** Implementar cálculo de presupuesto mensual, generación de snapshot inmutable Baseline v1 y guardas de bloqueo en PlanningService.
-- [ ] **T009** Agregar UI y endpoints de presupuesto por partidas y aprobación de línea base en planificacion.blade.php.
+- [x] **T006** [TDD] Crear tests/Feature/Planificacion/BudgetAndBaselineTest.php cubriendo: cálculo de BAC y planned_value_by_month (presupuesto), aprobación de línea base v1 (lineas_base), bloqueo de edición en EDT/actividades/presupuesto tras aprobar línea base (SC-002) y continuidad de edición en riesgos/RACI/comunicaciones.
+- [x] **T007** Crear modelos BudgetItem y Baseline siguiendo el contrato JSON con la Spec 008.
+- [x] **T008** Implementar cálculo de presupuesto mensual, generación de snapshot inmutable Baseline v1 y guardas de bloqueo en PlanningService.
+- [x] **T009** Agregar UI y endpoints de presupuesto por partidas y aprobación de línea base en planificacion.blade.php.
 
 ## Entrega 3 (PR 3): Equipo/RACI, Riesgos, Comunicaciones y Calidad
 - [ ] **T010** [TDD] Crear tests/Feature/Planificacion/TeamRiskQualityTest.php cubriendo: team_members con costo/hora, validación de exactamente una A por fila en RACI (matriz_raci), los 25 casos de probability * impact en riesgos (SC-001, registro_riesgos), plan de comunicaciones vinculado a interesados (plan_comunicaciones) y criterios de calidad (criterios_calidad).

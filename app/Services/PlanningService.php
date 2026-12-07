@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Activity;
 use App\Models\BacklogItem;
+use App\Models\Baseline;
+use App\Models\BudgetItem;
 use App\Models\Project;
 use App\Models\ProjectPlan;
 use App\Models\User;
@@ -17,12 +19,24 @@ class PlanningService
         private readonly PhaseService $phases,
     ) {}
 
+    public function hasApprovedBaseline(Project $project): bool
+    {
+        return Baseline::where('project_id', (string) $project->getKey())->exists();
+    }
+
+    public function latestBaseline(Project $project): ?Baseline
+    {
+        return Baseline::where('project_id', (string) $project->getKey())
+            ->orderByDesc('version')
+            ->first();
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */
     public function saveApproach(Project $project, array $data, User $actor): ProjectPlan
     {
-        $this->assertProjectWritable($project);
+        $this->assertBaselineUnlocked($project);
 
         $projectId = (string) $project->getKey();
         $plan = ProjectPlan::where('project_id', $projectId)->first();
@@ -66,7 +80,7 @@ class PlanningService
      */
     public function createWbsItem(Project $project, array $data, User $actor): WbsItem
     {
-        $this->assertProjectWritable($project);
+        $this->assertBaselineUnlocked($project);
 
         $projectId = (string) $project->getKey();
         $code = trim((string) $data['code']);
@@ -95,15 +109,7 @@ class PlanningService
             'deliverable_description' => $data['deliverable_description'],
         ]);
 
-        $this->audit->record(
-            'planificacion.edt_creada',
-            $item,
-            [],
-            ['code' => $item->code, 'name' => $item->name],
-            $actor,
-            $projectId,
-        );
-
+        $this->audit->record('planificacion.edt_creada', $item, [], ['code' => $item->code, 'name' => $item->name], $actor, $projectId);
         $this->syncScopeDeliverable($project, $actor);
 
         return $item;
@@ -111,7 +117,7 @@ class PlanningService
 
     public function deleteWbsItem(Project $project, WbsItem $item, User $actor): void
     {
-        $this->assertProjectWritable($project);
+        $this->assertBaselineUnlocked($project);
 
         $projectId = (string) $project->getKey();
         $prefix = $item->code.'.';
@@ -135,7 +141,7 @@ class PlanningService
      */
     public function createBacklogItem(Project $project, array $data, User $actor): BacklogItem
     {
-        $this->assertProjectWritable($project);
+        $this->assertBaselineUnlocked($project);
 
         $projectId = (string) $project->getKey();
         $code = trim((string) $data['code']);
@@ -164,7 +170,6 @@ class PlanningService
             $actor,
             $projectId,
         );
-
         $this->syncScopeDeliverable($project, $actor);
 
         return $item;
@@ -172,7 +177,7 @@ class PlanningService
 
     public function deleteBacklogItem(Project $project, BacklogItem $item, User $actor): void
     {
-        $this->assertProjectWritable($project);
+        $this->assertBaselineUnlocked($project);
 
         $projectId = (string) $project->getKey();
         $snapshot = ['code' => $item->code, 'title' => $item->title];
@@ -187,7 +192,7 @@ class PlanningService
      */
     public function createActivity(Project $project, array $data, User $actor): Activity
     {
-        $this->assertProjectWritable($project);
+        $this->assertBaselineUnlocked($project);
 
         $projectId = (string) $project->getKey();
         [$refType, $refId] = $this->resolveScopeReference($projectId, $data['scope_ref'] ?? null);
@@ -225,7 +230,7 @@ class PlanningService
      */
     public function updateActivity(Project $project, Activity $activity, array $data, User $actor): Activity
     {
-        $this->assertProjectWritable($project);
+        $this->assertBaselineUnlocked($project);
 
         $projectId = (string) $project->getKey();
         $activityId = (string) $activity->getKey();
@@ -275,14 +280,13 @@ class PlanningService
 
     public function deleteActivity(Project $project, Activity $activity, User $actor): void
     {
-        $this->assertProjectWritable($project);
+        $this->assertBaselineUnlocked($project);
 
         $projectId = (string) $project->getKey();
         $deletedId = (string) $activity->getKey();
         $snapshot = ['name' => $activity->name];
         $activity->delete();
 
-        // Limpiar referencias en sucesoras del mismo proyecto
         Activity::where('project_id', $projectId)->get()->each(function (Activity $other) use ($deletedId): void {
             $preds = $other->predecessor_ids ?? [];
             if (in_array($deletedId, $preds, true)) {
@@ -296,6 +300,164 @@ class PlanningService
         if (Activity::where('project_id', $projectId)->count() === 0) {
             $this->phases->reopenDeliverable($project, 'cronograma', $actor);
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function createBudgetItem(Project $project, array $data, User $actor): BudgetItem
+    {
+        $this->assertBaselineUnlocked($project);
+
+        $projectId = (string) $project->getKey();
+        $activityId = isset($data['activity_id']) && $data['activity_id'] !== '' ? (string) $data['activity_id'] : null;
+        $wbsItemId = isset($data['wbs_item_id']) && $data['wbs_item_id'] !== '' ? (string) $data['wbs_item_id'] : null;
+
+        if ($activityId !== null && ! Activity::where('project_id', $projectId)->where('_id', $activityId)->exists()) {
+            throw new DomainException('La actividad seleccionada no pertenece a este proyecto.');
+        }
+
+        if ($wbsItemId !== null && ! WbsItem::where('project_id', $projectId)->where('_id', $wbsItemId)->exists()) {
+            throw new DomainException('El paquete EDT seleccionado no pertenece a este proyecto.');
+        }
+
+        $item = BudgetItem::create([
+            'project_id' => $projectId,
+            'category' => $data['category'],
+            'description' => $data['description'],
+            'activity_id' => $activityId,
+            'wbs_item_id' => $wbsItemId,
+            'month' => $data['month'],
+            'amount' => round((float) $data['amount'], 2),
+        ]);
+
+        $this->audit->record(
+            'planificacion.presupuesto_creado',
+            $item,
+            [],
+            ['category' => $item->category, 'month' => $item->month, 'amount' => $item->amount],
+            $actor,
+            $projectId,
+        );
+
+        $this->phases->completeDeliverable($project, 'presupuesto', $actor);
+
+        return $item;
+    }
+
+    public function deleteBudgetItem(Project $project, BudgetItem $item, User $actor): void
+    {
+        $this->assertBaselineUnlocked($project);
+
+        $projectId = (string) $project->getKey();
+        $snapshot = ['description' => $item->description, 'month' => $item->month, 'amount' => $item->amount];
+        $item->delete();
+
+        $this->audit->record('planificacion.presupuesto_eliminado', $item, $snapshot, [], $actor, $projectId);
+
+        if (BudgetItem::where('project_id', $projectId)->count() === 0) {
+            $this->phases->reopenDeliverable($project, 'presupuesto', $actor);
+        }
+    }
+
+    /**
+     * @return array{bac: float, by_month: array<string, float>}
+     */
+    public function budgetSummary(Project $project): array
+    {
+        $items = BudgetItem::where('project_id', (string) $project->getKey())->get();
+        $bac = 0.0;
+        /** @var array<string, float> $byMonth */
+        $byMonth = [];
+
+        foreach ($items as $item) {
+            $amount = round((float) $item->amount, 2);
+            $bac = round($bac + $amount, 2);
+            $byMonth[$item->month] = round(($byMonth[$item->month] ?? 0.0) + $amount, 2);
+        }
+
+        ksort($byMonth);
+
+        return ['bac' => $bac, 'by_month' => $byMonth];
+    }
+
+    public function approveBaseline(Project $project, string $reason, User $actor): Baseline
+    {
+        $this->assertProjectWritable($project);
+
+        $projectId = (string) $project->getKey();
+        $activities = Activity::where('project_id', $projectId)->orderBy('start_date')->get();
+        $budgetItems = BudgetItem::where('project_id', $projectId)->get();
+
+        if ($activities->isEmpty() || $budgetItems->isEmpty()) {
+            throw new DomainException('Debe registrar al menos una actividad en el cronograma y una partida presupuestaria antes de aprobar las líneas base.');
+        }
+
+        $summary = $this->budgetSummary($project);
+
+        /** @var array<string, float> $costByActivity */
+        $costByActivity = [];
+        foreach ($budgetItems as $item) {
+            if ($item->activity_id !== null) {
+                $costByActivity[$item->activity_id] = round(($costByActivity[$item->activity_id] ?? 0.0) + (float) $item->amount, 2);
+            }
+        }
+
+        $activitySnapshots = $activities->map(function (Activity $act) use ($costByActivity): array {
+            $id = (string) $act->getKey();
+
+            return [
+                'id' => $id,
+                'name' => $act->name,
+                'start' => $act->start_date,
+                'end' => $act->end_date,
+                'planned_cost' => $costByActivity[$id] ?? 0.0,
+                'milestone' => (bool) $act->is_milestone,
+            ];
+        })->values()->all();
+
+        $wbsSnapshot = WbsItem::where('project_id', $projectId)->get()->map(fn (WbsItem $w): array => [
+            'id' => (string) $w->getKey(),
+            'code' => $w->code,
+            'name' => $w->name,
+            'deliverable_description' => $w->deliverable_description,
+        ])->values()->all();
+
+        $backlogSnapshot = BacklogItem::where('project_id', $projectId)->orderBy('order')->get()->map(fn (BacklogItem $b): array => [
+            'id' => (string) $b->getKey(),
+            'code' => $b->code,
+            'title' => $b->title,
+            'priority' => $b->priority,
+            'story_points' => $b->story_points,
+        ])->values()->all();
+
+        $nextVersion = ((int) Baseline::where('project_id', $projectId)->max('version')) + 1;
+
+        $baseline = Baseline::create([
+            'project_id' => $projectId,
+            'version' => $nextVersion,
+            'approved_at' => now()->toIso8601String(),
+            'approved_by' => $actor->name,
+            'reason' => $reason,
+            'bac' => $summary['bac'],
+            'wbs_snapshot' => $wbsSnapshot,
+            'backlog_snapshot' => $backlogSnapshot,
+            'activities' => $activitySnapshots,
+            'planned_value_by_month' => $summary['by_month'],
+        ]);
+
+        $this->audit->record(
+            'planificacion.lineas_base_aprobadas',
+            $baseline,
+            [],
+            ['version' => $baseline->version, 'bac' => $baseline->bac, 'reason' => $reason],
+            $actor,
+            $projectId,
+        );
+
+        $this->phases->completeDeliverable($project, 'lineas_base', $actor, "Línea base v{$nextVersion} aprobada (BAC: {$summary['bac']})");
+
+        return $baseline;
     }
 
     private function syncScopeDeliverable(Project $project, User $actor): void
@@ -363,8 +525,6 @@ class PlanningService
     }
 
     /**
-     * Verifica mediante DFS que el grafo de dependencias Fin-Inicio siga siendo un DAG sin ciclos.
-     *
      * @param  array<int, string>  $candidatePredecessors
      */
     private function assertNoDependencyCycle(string $projectId, string $targetActivityId, array $candidatePredecessors): void
@@ -380,7 +540,6 @@ class PlanningService
             }
         });
 
-        // Si desde $targetActivityId se puede alcanzar $targetActivityId siguiendo sucesoras, existe un ciclo
         $visited = [];
         $stack = [$targetActivityId];
 
@@ -395,6 +554,15 @@ class PlanningService
                     $stack[] = $next;
                 }
             }
+        }
+    }
+
+    private function assertBaselineUnlocked(Project $project): void
+    {
+        $this->assertProjectWritable($project);
+
+        if ($this->hasApprovedBaseline($project)) {
+            throw new DomainException('Las líneas base ya están aprobadas y congeladas. Para modificar alcance, cronograma o presupuesto debes registrar una solicitud de cambio.');
         }
     }
 

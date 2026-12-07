@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Planificacion\ApproveBaselineRequest;
 use App\Http\Requests\Planificacion\SaveActivityRequest;
 use App\Http\Requests\Planificacion\SaveApproachRequest;
 use App\Http\Requests\Planificacion\StoreBacklogItemRequest;
+use App\Http\Requests\Planificacion\StoreBudgetItemRequest;
 use App\Http\Requests\Planificacion\StoreWbsItemRequest;
 use App\Models\Activity;
 use App\Models\BacklogItem;
+use App\Models\BudgetItem;
 use App\Models\Project;
 use App\Models\User;
 use App\Models\WbsItem;
@@ -150,5 +153,56 @@ class PlanningController extends Controller
         }
 
         return redirect()->route('projects.show', $project)->with('status', 'Actividad eliminada del cronograma.');
+    }
+
+    public function storeBudget(StoreBudgetItemRequest $request, Project $project): RedirectResponse
+    {
+        $this->authorize('manage', $project);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        try {
+            $this->planning->createBudgetItem($project, $request->validated(), $user);
+        } catch (DomainException $e) {
+            return redirect()->route('projects.show', $project)->withErrors(['budget' => $e->getMessage()]);
+        }
+
+        return redirect()->route('projects.show', $project)->with('status', 'Partida presupuestaria registrada.');
+    }
+
+    public function destroyBudget(Request $request, Project $project, BudgetItem $budgetItem): RedirectResponse
+    {
+        $this->authorize('manage', $project);
+        abort_if((string) $budgetItem->project_id !== (string) $project->getKey(), 404);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        try {
+            $this->planning->deleteBudgetItem($project, $budgetItem, $user);
+        } catch (DomainException $e) {
+            return redirect()->route('projects.show', $project)->withErrors(['budget' => $e->getMessage()]);
+        }
+
+        return redirect()->route('projects.show', $project)->with('status', 'Partida presupuestaria eliminada.');
+    }
+
+    public function approveBaseline(ApproveBaselineRequest $request, Project $project): RedirectResponse
+    {
+        $this->authorize('manage', $project);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        try {
+            /** @var string $reason */
+            $reason = $request->validated('reason');
+            $this->planning->approveBaseline($project, $reason, $user);
+        } catch (DomainException $e) {
+            return redirect()->route('projects.show', $project)->withErrors(['baseline' => $e->getMessage()]);
+        }
+
+        return redirect()->route('projects.show', $project)->with('status', 'Líneas base aprobadas y congeladas.');
     }
 }
