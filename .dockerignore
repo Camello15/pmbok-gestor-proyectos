@@ -1,0 +1,16 @@
+.git
+.github
+.claude
+.specify
+node_modules
+vendor
+public/build
+storage/logs/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/cache/data/*
+.env
+build
+coverage
+specs
+docs

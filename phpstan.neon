@@ -1,0 +1,14 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app
+    # Nivel inicial. Subirlo cuando el código esté estable (meta: nivel 6).
+    level: 4
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # Los modelos de laravel-mongodb resuelven atributos de forma dinámica.
+        - identifier: property.notFound
+          path: app/Models/*

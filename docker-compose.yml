@@ -1,0 +1,75 @@
+# Entorno local completo: `docker compose up -d --build`
+#   App ........ http://localhost:8000   (usuarios demo: pmo@demo.test / password)
+#   Estado ..... http://localhost:8000/estado
+#   Métricas ... http://localhost:8000/metrics
+#   Prometheus . http://localhost:9090
+#   Grafana .... http://localhost:3000   (admin / admin)
+#   SonarQube .. http://localhost:9000   (perfil "sonar": docker compose --profile sonar up -d)
+services:
+  app:
+    build: .
+    image: pmbok-gestor:local
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: ${APP_KEY:-}
+      DB_URI: mongodb://mongo:27017
+      DB_DATABASE: pmbok
+      METRICS_STORAGE: apcu
+      SEED_DEMO: "true"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-lifecycle
+    depends_on:
+      - app
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_DEFAULT_LANGUAGE: es-ES
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+  sonarqube:
+    image: sonarqube:community
+    profiles: ["sonar"]
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonar-data:/opt/sonarqube/data
+
+volumes:
+  mongo-data:
+  sonar-data:
