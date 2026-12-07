@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Services\AuditService;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -44,14 +45,14 @@ class AppServiceProvider extends ServiceProvider
 
         // Spec 002: los eventos de autenticación quedan en la bitácora.
         Event::listen(Login::class, function (Login $event) {
-            /** @var \App\Models\User $user */
+            /** @var User $user */
             $user = $event->user;
             app(AuditService::class)->record('sesion.inicio', $user, [], [], $user);
         });
 
         Event::listen(Logout::class, function (Logout $event) {
             if ($event->user) {
-                /** @var \App\Models\User $user */
+                /** @var User $user */
                 $user = $event->user;
                 app(AuditService::class)->record('sesion.cierre', $user, [], [], $user);
             }
@@ -64,7 +65,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Event::listen(PasswordReset::class, function (PasswordReset $event) {
-            /** @var \App\Models\User $user */
+            /** @var User $user */
             $user = $event->user;
             app(AuditService::class)->record('usuario.password_restablecida', $user, [], [], $user);
         });

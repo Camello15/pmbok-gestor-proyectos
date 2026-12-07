@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use MongoDB\Laravel\Connection;
 use Throwable;
 
 /**
@@ -17,7 +18,7 @@ class StatusController extends Controller
     {
         $database = 'ok';
         try {
-            /** @var \MongoDB\Laravel\Connection $connection */
+            /** @var Connection $connection */
             $connection = DB::connection('mongodb');
             $connection->getDatabase()->command(['ping' => 1]);
         } catch (Throwable) {

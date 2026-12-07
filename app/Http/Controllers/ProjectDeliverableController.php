@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Models\User;
 use App\Services\PhaseService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +36,7 @@ class ProjectDeliverableController extends Controller
             return back()->withErrors(['deliverable' => 'Solo se pueden modificar los entregables de la fase actual.']);
         }
 
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = $request->user();
 
         try {

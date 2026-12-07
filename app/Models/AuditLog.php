@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Carbon;
 use MongoDB\Laravel\Eloquent\Model;
 
 /**
@@ -17,7 +18,7 @@ use MongoDB\Laravel\Eloquent\Model;
  * @property array<string, mixed> $old_values
  * @property array<string, mixed> $new_values
  * @property ?string $ip
- * @property \Illuminate\Support\Carbon $created_at
+ * @property Carbon $created_at
  */
 class AuditLog extends Model
 {

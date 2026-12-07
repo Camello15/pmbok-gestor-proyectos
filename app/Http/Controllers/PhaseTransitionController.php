@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PhaseDecisionRequest;
 use App\Models\Project;
+use App\Models\User;
 use App\Services\PhaseService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,7 @@ class PhaseTransitionController extends Controller
 
         $data = $request->validate(['comment' => ['nullable', 'string', 'max:1000']], [], ['comment' => 'comentario']);
 
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = $request->user();
 
         try {
@@ -35,7 +36,7 @@ class PhaseTransitionController extends Controller
     /** El Superadmin aprueba o rechaza la solicitud pendiente. */
     public function decide(PhaseDecisionRequest $request, Project $project): RedirectResponse
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = $request->user();
         $comment = (string) $request->input('comment');
 

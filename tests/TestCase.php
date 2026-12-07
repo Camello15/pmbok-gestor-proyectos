@@ -6,6 +6,7 @@ use App\Models\User;
 use Database\Seeders\PhaseTemplateSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
+use MongoDB\Laravel\Connection;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -16,7 +17,7 @@ abstract class TestCase extends BaseTestCase
         $this->withoutVite();
 
         // Cada test arranca con una base de datos de pruebas vacía (DB_DATABASE=pmbok_test).
-        /** @var \MongoDB\Laravel\Connection $connection */
+        /** @var Connection $connection */
         $connection = DB::connection('mongodb');
         $connection->getDatabase()->drop();
 
