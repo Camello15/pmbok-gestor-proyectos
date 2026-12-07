@@ -1,7 +1,7 @@
 # Especificación: CMI básico de proyecto y de portafolio
 
 **Rama:** `005-cmi-basico` · **Responsable:** Bryan Villa · **Iteración:** 1 (cierre del MVP) · **Depende de:** 003 (y 004 para datos de Inicio)
-**Estado:** ✅ Especificada y aclarada → **siguiente paso: `/speckit.plan`** (puede empezar ya)
+**Estado:** T003–T020 implementadas y verificadas. T001 tiene acordadas las fronteras temporales del semáforo, pero mantiene pendiente el método de SC-002; T021 espera esa decisión y T022 un Quality Gate real de SonarQube aplicable a esta rama.
 **Entrada:** "Cada gerente necesita un cuadro de mando integral por proyecto que muestre de un vistazo la fase actual…" (plan.md §4, spec 005)
 
 ## Escenarios de usuario y pruebas
@@ -20,8 +20,8 @@
 ## Reglas del semáforo (umbrales por defecto; configurables en la spec 010)
 | Color | Condición (la primera que se cumpla, de rojo a verde) |
 |---|---|
-| 🔴 Rojo | Días en la fase actual > 60, **o** solicitud de paso rechazada en los últimos 7 días, **o** fecha de fin prevista vencida |
-| 🟡 Amarillo | Días en la fase > 30, **o** menos del 50 % de los entregables obligatorios de la fase completos tras 15 días, **o** proyecto suspendido |
+| 🔴 Rojo | Días en la fase actual > 60, **o** solicitud de paso rechazada en los últimos 7 días (incluye el instante límite: `decided_at >= now()->subDays(7)`, en `America/Guayaquil`), **o** fecha de fin prevista vencida |
+| 🟡 Amarillo | Días en la fase > 30, **o** menos del 50 % de los entregables obligatorios de la fase completos desde el día 15 inclusive (`>= 15` días), **o** proyecto suspendido |
 | 🟢 Verde | Ninguna de las anteriores |
 
 ## Requisitos funcionales
@@ -39,6 +39,10 @@
 ### Sesión 2026-12-06 (preparada por Camilo)
 - P: ¿Librería de gráficos? → R: Chart.js (MIT, ligera, accesible con la tabla de datos al lado). Justificarlo en el plan.
 - P: ¿Se guarda el KPI o se calcula? → R: Se calcula al vuelo en el MVP. La spec 010 añade instantáneas para tendencias.
+
+### Sesión 2026-12-07 (Camilo)
+- La alerta por menos del 50 % de entregables obligatorios completos se activa desde el día 15 inclusive (`>= 15` días).
+- Un rechazo es reciente si `decided_at >= now()->subDays(7)`; el instante exacto del límite está incluido y se usa la zona horaria `America/Guayaquil`.
 
 ## Notas para `/speckit.plan`
 - Datos disponibles hoy: ver la sección 6 de `specs/003-portafolio-fases/contracts/phase-service.md` (`daysInCurrentPhase()`, `progress()`, `pendingTransition()`, `transitions`).
