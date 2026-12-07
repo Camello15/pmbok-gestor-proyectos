@@ -33,9 +33,9 @@ Se mantiene MVC simple: controladores delgados, Policy existente para autorizaci
 | Datos | KPIs calculados al vuelo, sin persistencia | Aclaración de la Spec 005 y ADR-004 |
 | Salud | Evaluar primero todas las condiciones rojas; si alguna aplica, devolver rojo y sus motivos. Si no, evaluar amarillo. En otro caso, verde | La tabla define orden de rojo a verde; cada condición conserva los umbrales literales de `spec.md` |
 | Días en fase | Reutilizar `$project->daysInCurrentPhase()` | Contrato de la Spec 003 |
-| Rechazo reciente | Consultar `transitions` embebidas y considerar rechazos cuyo `decided_at` esté en los últimos 7 días | Campo y estado definidos por el motor de fases; límite de la Spec 005 |
+| Rechazo reciente | Consultar `transitions` embebidas y considerar recientes los rechazos con `decided_at >= now()->subDays(7)`, incluido el instante límite, usando `America/Guayaquil` | Decisión funcional aprobada por Camilo el 2026-12-07; campos definidos por el motor de fases |
 | Fin previsto | Comparar `end_date` con la fecha actual usando la fecha de aplicación | `end_date` es la fecha prevista ya almacenada en Project |
-| Entregables | Calcular completos/total entre los obligatorios de la fase actual | Contrato de la Spec 003; ignorar opcionales |
+| Entregables | Calcular completos/total entre los obligatorios de la fase actual; activar porcentaje bajo desde el día 15 inclusive (`daysInCurrentPhase() >= 15`) | Decisión funcional aprobada por Camilo el 2026-12-07; contrato de la Spec 003; ignorar opcionales |
 | Ciclo de vida | Reutilizar `PhaseService::progress()` y contar fases con estado `completada` sobre 5 | Contrato de la Spec 003 |
 | Gráfico | Usar Chart.js, ya decidido en la aclaración, con tabla equivalente en HTML | La tabla satisface la alternativa textual requerida y no depende del canvas |
 | Autorización | `view` para detalle; `visibleTo` al listar y resumir proyectos | `ProjectPolicy` y contrato 003 |
@@ -45,7 +45,7 @@ Se mantiene MVC simple: controladores delgados, Policy existente para autorizaci
 
 El color es el nivel de mayor severidad que aplique. Se conservarán motivos legibles para todas las condiciones que determinen ese color; si una condición roja aplica, no se presentará el proyecto como amarillo aunque también cumpla una condición amarilla. Formato sugerido, consistente con el ejemplo de la spec: `Rojo: 75 días en Planificación`. Los textos deben nombrar la condición concreta.
 
-Los límites son estrictos donde la spec usa `>`: 30 días no dispara por antigüedad amarilla; 31 sí. 60 no dispara rojo; 61 sí. La regla de progreso indica “menos del 50 %”; exactamente 50 % no dispara esa condición. El texto “tras 15 días” no precisa si se evalúa en el día 15 o después de él; queda como decisión abierta abajo.
+Los límites de antigüedad de fase son estrictos donde la spec usa `>`: 30 días no dispara por antigüedad amarilla; 31 sí. 60 no dispara rojo; 61 sí. La regla de progreso se evalúa desde el día 15 inclusive (`>= 15`) y solo cuando menos del 50 % de los entregables obligatorios de la fase actual están completos; exactamente 50 % no dispara esa condición. Un rechazo cuenta como reciente cuando `decided_at >= now()->subDays(7)`, incluido el instante límite, calculado con la zona horaria `America/Guayaquil`.
 
 ### Fechas ausentes y avance
 
@@ -60,23 +60,24 @@ El avance del ciclo de vida es la cantidad de fases cuyo estado en `PhaseService
 - `PhaseService::progress()` y `Phase` / `ProjectStatus`.
 - `DashboardController` y `dashboard.blade.php` son la página de inicio existente que FR-005 reemplaza.
 - `RecordPrometheusMetrics` y `pmbok_http_request_duration_seconds` registran duración por patrón de ruta; Grafana ya está aprovisionado por la Spec 011.
-- El frontend usa Vite y Tailwind; Chart.js no está actualmente declarado en `package.json`, así que su incorporación y lockfile deben limitarse a esta spec y justificarse por la decisión explícita de la aclaración.
+- El frontend usa Vite y Tailwind; Chart.js está declarado en `package.json` con `package-lock.json` y se inicializa desde `resources/js/app.js`. La tabla HTML conserva la alternativa textual accesible.
 
-## Archivos previstos
+## Archivos implementados
 
-Crear:
+Implementación:
 
 - `app/Services/ScorecardService.php`
 - `app/Http/Controllers/ScorecardController.php`
 - `resources/views/scorecard/projects/show.blade.php`
-- Pruebas unitarias de `ScorecardService` y pruebas feature del inicio y detalle.
+- `tests/Unit/ScorecardServiceTest.php`
+- `tests/Feature/ScorecardDashboardTest.php`, `ScorecardProjectTest.php` y `ScorecardInicioIntegrationTest.php`
 
-Modificar:
+Integración existente:
 
 - `app/Http/Controllers/DashboardController.php`
 - `routes/web.php`
 - `resources/views/dashboard.blade.php`
-- `package.json` y el lockfile del gestor vigente para Chart.js; punto de entrada JS o módulo dedicado y vista para el gráfico.
+- `package.json`, `package-lock.json`, `resources/js/app.js`
 
 No se prevén cambios a `Project`, `ProjectPolicy`, `PhaseService`, `PhaseTemplateSeeder`, colecciones MongoDB ni esquema: las capacidades requeridas existen y la spec solo calcula y presenta datos.
 
@@ -101,12 +102,10 @@ Aplicar test-first de la constitución. Escribir primero:
 
 Mantener cobertura ≥ 80 % en la lógica nueva y ejecutar las verificaciones de calidad definidas por el proyecto en la etapa de implementación. Esta planificación no ejecuta pruebas.
 
-## Decisiones pendientes de aclaración
+## Decisión pendiente de aclaración
 
 No se resuelven por inferencia en el plan:
 
-1. La frase “menos del 50 % ... tras 15 días”: si el umbral temporal empieza al cumplir exactamente 15 días o solo después del día 15. Hasta aclararlo, conservar literalmente el requisito en implementación y solicitar aclaración antes de fijar la frontera.
-2. “Solicitud de paso rechazada en los últimos 7 días”: confirmar si el intervalo incluye el instante exacto de hace siete días y la zona horaria de referencia. Usar `decided_at` y el reloj de aplicación; no introducir zona o semántica adicional sin acordar.
-3. El requisito SC-002 habla de carga “en menos de 1 s” y “se ve en Grafana”, pero no especifica estadístico, ventana ni número de muestras. Se usará la duración HTTP observada por la métrica existente; el criterio operativo exacto (una petición, promedio o p95) requiere definición para que la comprobación sea reproducible.
-4. La aclaración declara Chart.js accesible junto a tabla, y FR-003 permite tabla **o** `aria-label`. Se planifica la tabla como alternativa completa; confirmar si se exige además un `aria-label` en el gráfico.
-5. La dependencia con 004 está declarada, aunque la lista de KPIs no identifica un dato que necesite esa spec. No se añade indicador del acta ni de interesados sin requisito expreso.
+1. El requisito SC-002 habla de carga “en menos de 1 s” y “se ve en Grafana”, pero no especifica estadístico, ventana ni número de muestras. Se usará la duración HTTP observada por la métrica existente; el criterio operativo exacto (una petición, promedio o p95) requiere definición para que la comprobación sea reproducible.
+2. La vista actual incluye tabla textual accesible y etiqueta `aria-label` en el canvas; ambas formas están dentro de la alternativa prevista por FR-003. No se requiere cambiar los criterios.
+3. T002 verificó el flujo de los datos de Inicio mediante los entregables embebidos en `Project` y `PhaseService`; no se añade lectura directa de `ProjectCharter`/`Stakeholder` ni indicadores que la Spec 005 no define.

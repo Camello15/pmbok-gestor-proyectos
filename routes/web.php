@@ -11,6 +11,7 @@ use App\Http\Controllers\PhaseTransitionController;
 use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDeliverableController;
+use App\Http\Controllers\ScorecardController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,7 @@ Route::middleware('auth')->group(function () {
         ->parameters(['proyectos' => 'project'])
         ->except(['destroy'])
         ->names('projects');
+    Route::get('/proyectos/{project}/cmi', ScorecardController::class)->name('projects.scorecard');
     Route::patch('/proyectos/{project}/entregables/{key}', [ProjectDeliverableController::class, 'update'])
         ->name('projects.deliverables.update');
     Route::post('/proyectos/{project}/paso-de-fase', [PhaseTransitionController::class, 'store'])
