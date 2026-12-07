@@ -29,7 +29,7 @@ Cada spec sigue este ciclo, sin saltarse pasos:
 ```bash
 # Instalar el CLI de Spec Kit e inicializar el proyecto para Claude Code
 uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
-specify init . --ai claude
+specify init . --integration claude   # en specify-cli ≥ 1.4 `--ai` se sustituyó por `--integration`
 git init   # si aún no es un repositorio
 ```
 
