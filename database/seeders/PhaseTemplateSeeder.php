@@ -30,9 +30,9 @@ class PhaseTemplateSeeder extends Seeder
         [P::Inicio, 'aprobacion_sponsor', 'Aprobación del acta por el sponsor', D::Interesados, true, true, '004'],
 
         // Planificación · spec 006 (Cristina)
-        [P::Planificacion, 'enfoque_desarrollo', 'Enfoque de desarrollo (predictivo, ágil o híbrido)', D::EnfoqueCicloVida, true, false, '006'],
-        [P::Planificacion, 'edt_backlog', 'EDT/WBS o backlog priorizado', D::Planificacion, true, false, '006'],
-        [P::Planificacion, 'cronograma', 'Cronograma con hitos (Gantt)', D::Planificacion, true, false, '006'],
+        [P::Planificacion, 'enfoque_desarrollo', 'Enfoque de desarrollo (predictivo, ágil o híbrido)', D::EnfoqueCicloVida, true, true, '006'],
+        [P::Planificacion, 'edt_backlog', 'EDT/WBS o backlog priorizado', D::Planificacion, true, true, '006'],
+        [P::Planificacion, 'cronograma', 'Cronograma con hitos (Gantt)', D::Planificacion, true, true, '006'],
         [P::Planificacion, 'presupuesto', 'Presupuesto por partidas', D::Planificacion, true, false, '006'],
         [P::Planificacion, 'matriz_raci', 'Matriz RACI', D::Equipo, true, false, '006'],
         [P::Planificacion, 'registro_riesgos', 'Registro de riesgos', D::Incertidumbre, true, false, '006'],

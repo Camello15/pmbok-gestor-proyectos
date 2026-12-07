@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\PhaseTransitionController;
+use App\Http\Controllers\PlanningController;
 use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDeliverableController;
@@ -60,6 +61,24 @@ Route::middleware('auth')->group(function () {
         ->name('projects.stakeholders.update');
     Route::delete('/proyectos/{project}/interesados/{stakeholder}', [StakeholderController::class, 'destroy'])
         ->name('projects.stakeholders.destroy');
+
+    // Spec 006 · fase de Planificación (entrega 1: enfoque, EDT/backlog y cronograma)
+    Route::post('/proyectos/{project}/planificacion/enfoque', [PlanningController::class, 'storeApproach'])
+        ->name('projects.planning.approach.store');
+    Route::post('/proyectos/{project}/planificacion/edt', [PlanningController::class, 'storeWbs'])
+        ->name('projects.planning.wbs.store');
+    Route::delete('/proyectos/{project}/planificacion/edt/{wbsItem}', [PlanningController::class, 'destroyWbs'])
+        ->name('projects.planning.wbs.destroy');
+    Route::post('/proyectos/{project}/planificacion/backlog', [PlanningController::class, 'storeBacklog'])
+        ->name('projects.planning.backlog.store');
+    Route::delete('/proyectos/{project}/planificacion/backlog/{backlogItem}', [PlanningController::class, 'destroyBacklog'])
+        ->name('projects.planning.backlog.destroy');
+    Route::post('/proyectos/{project}/planificacion/actividades', [PlanningController::class, 'storeActivity'])
+        ->name('projects.planning.activities.store');
+    Route::patch('/proyectos/{project}/planificacion/actividades/{activity}', [PlanningController::class, 'updateActivity'])
+        ->name('projects.planning.activities.update');
+    Route::delete('/proyectos/{project}/planificacion/actividades/{activity}', [PlanningController::class, 'destroyActivity'])
+        ->name('projects.planning.activities.destroy');
 
     // Spec 002 y 003 · administración (solo Superadmin)
     Route::prefix('admin')->name('admin.')->middleware('role:superadmin')->group(function () {
