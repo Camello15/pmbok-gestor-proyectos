@@ -9,7 +9,7 @@ docker compose up -d --build          # app en http://localhost:8000 (pmo@demo.t
 # Spec Kit
 uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
 cp .specify/memory/constitution.md /tmp/constitution.md   # copia de seguridad
-specify init --here --ai claude                           # crea .claude/commands/speckit.* y las plantillas
+specify init --here --integration claude                  # crea las skills .claude/skills/speckit-* y las plantillas
 cp /tmp/constitution.md .specify/memory/constitution.md   # restaurar la constitución del equipo
 ```
 > En Windows (PowerShell) usa `Copy-Item` en lugar de `cp` y `$env:TEMP` en lugar de `/tmp`.

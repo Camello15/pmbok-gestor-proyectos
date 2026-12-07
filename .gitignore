@@ -17,3 +17,6 @@ Thumbs.db
 .idea
 .vscode
 .claude/settings.local.json
+
+# Caché local de extensiones de Spec Kit
+.specify/extensions/.cache/
