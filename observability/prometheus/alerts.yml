@@ -1,0 +1,32 @@
+# Spec 011 · alertas básicas de producción
+groups:
+  - name: gestor-pmbok
+    rules:
+      - alert: TasaDeErroresAlta
+        expr: |
+          sum(rate(pmbok_http_requests_total{status=~"5.."}[5m]))
+            / clamp_min(sum(rate(pmbok_http_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Tasa de errores 5xx por encima del 5 %"
+          description: "La tasa de errores es {{ $value | humanizePercentage }} en los últimos 5 minutos."
+
+      - alert: LatenciaP95Alta
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(pmbok_http_request_duration_seconds_bucket[5m]))) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latencia p95 por encima de 1 s"
+          description: "La latencia p95 es {{ $value | humanizeDuration }}."
+
+      - alert: AplicacionCaida
+        expr: up{job="pmbok-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus no puede leer las métricas de la aplicación"
