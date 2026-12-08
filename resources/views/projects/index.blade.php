@@ -51,7 +51,7 @@
     @if ($projects->isEmpty())
         <div class="card text-slate-700">No hay proyectos que coincidan con los filtros.</div>
     @else
-        <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" role="region" aria-label="Tabla de proyectos; desplazamiento horizontal" tabindex="0">
             <table class="table-base">
                 <caption class="sr-only">Listado de proyectos</caption>
                 <thead>

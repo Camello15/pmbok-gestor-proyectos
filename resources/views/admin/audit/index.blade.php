@@ -3,7 +3,7 @@
 @section('content')
     <h1 class="mb-4 text-2xl font-bold">Bitácora de auditoría</h1>
 
-    <form method="GET" class="card mb-4 grid gap-3 sm:grid-cols-6" role="search" aria-label="Filtrar la auditoría">
+    <form method="GET" class="card mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6" role="search" aria-label="Filtrar la auditoría">
         <div>
             <label for="user_id" class="form-label">Usuario</label>
             <select id="user_id" name="user_id" class="form-input">
@@ -43,7 +43,7 @@
     @if ($logs->isEmpty())
         <div class="card text-slate-700">No hay registros con esos filtros.</div>
     @else
-        <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" role="region" aria-label="Resultados de auditoría; desplazamiento horizontal" tabindex="0">
             <table class="table-base">
                 <caption class="sr-only">Registros de auditoría</caption>
                 <thead>

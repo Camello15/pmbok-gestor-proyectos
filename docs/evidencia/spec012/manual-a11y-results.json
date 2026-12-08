@@ -1,0 +1,1526 @@
+{
+  "startedAt": "2026-12-08T06:10:51.686Z",
+  "origin": "http://127.0.0.1:8124",
+  "scans": [
+    {
+      "name": "login",
+      "url": "http://127.0.0.1:8124/login",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 16,
+        "incomplete": []
+      },
+      "title": "Iniciar sesión · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Gestor PMBOK"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        }
+      ]
+    },
+    {
+      "name": "password-recovery",
+      "url": "http://127.0.0.1:8124/recuperar-contrasena",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 16,
+        "incomplete": []
+      },
+      "title": "Recuperar contraseña · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Recuperar contraseña"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        },
+        {
+          "tag": "A",
+          "text": "Volver a iniciar sesión",
+          "id": null,
+          "width": 142,
+          "height": 19,
+          "href": "http://127.0.0.1:8124/login"
+        }
+      ]
+    },
+    {
+      "name": "login-error",
+      "url": "http://127.0.0.1:8124/login",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 26,
+        "incomplete": []
+      },
+      "title": "Iniciar sesión · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Gestor PMBOK"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        }
+      ]
+    },
+    {
+      "name": "superadmin-dashboard",
+      "url": "http://127.0.0.1:8124/",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 27,
+        "incomplete": []
+      },
+      "title": "Inicio · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Hola, PMO Superadmin"
+        },
+        {
+          "level": "H2",
+          "text": "Proyectos por estado"
+        },
+        {
+          "level": "H2",
+          "text": "Proyectos por gerente"
+        },
+        {
+          "level": "H2",
+          "text": "Proyectos por fase"
+        },
+        {
+          "level": "H2",
+          "text": "CMI del portafolio · señales disponibles por proyecto"
+        },
+        {
+          "level": "H2",
+          "text": "Ranking de salud CMI"
+        },
+        {
+          "level": "H2",
+          "text": "Proyectos con alertas"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Exportar CMI del portafolio",
+          "id": ""
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        },
+        {
+          "tag": "A",
+          "text": "PRY-002 · App móvil de biblioteca",
+          "id": null,
+          "width": 253,
+          "height": 22,
+          "href": "http://127.0.0.1:8124/proyectos/6b179c2726f283e5790c8778/cmi"
+        },
+        {
+          "tag": "A",
+          "text": "PRY-001 · Portal de matrículas",
+          "id": null,
+          "width": 229,
+          "height": 22,
+          "href": "http://127.0.0.1:8124/proyectos/6b179c2626f283e5790c8776/cmi"
+        }
+      ]
+    },
+    {
+      "name": "superadmin-project-list",
+      "url": "http://127.0.0.1:8124/proyectos",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 27,
+        "incomplete": []
+      },
+      "title": "Proyectos · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Portafolio de proyectos"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        },
+        {
+          "tag": "A",
+          "text": "PRY-001",
+          "id": null,
+          "width": 54,
+          "height": 19,
+          "href": "http://127.0.0.1:8124/proyectos/6b179c2626f283e5790c8776"
+        },
+        {
+          "tag": "A",
+          "text": "PRY-002",
+          "id": null,
+          "width": 54,
+          "height": 19,
+          "href": "http://127.0.0.1:8124/proyectos/6b179c2726f283e5790c8778"
+        },
+        {
+          "tag": "A",
+          "text": "PRY-003",
+          "id": null,
+          "width": 54,
+          "height": 19,
+          "href": "http://127.0.0.1:8124/proyectos/6b179c2726f283e5790c877f"
+        },
+        {
+          "tag": "A",
+          "text": "PRY-004",
+          "id": null,
+          "width": 54,
+          "height": 19,
+          "href": "http://127.0.0.1:8124/proyectos/6b179c2726f283e5790c8791"
+        },
+        {
+          "tag": "A",
+          "text": "PRY-005",
+          "id": null,
+          "width": 54,
+          "height": 19,
+          "href": "http://127.0.0.1:8124/proyectos/6b179c2726f283e5790c87a9"
+        }
+      ]
+    },
+    {
+      "name": "superadmin-project-detail-1",
+      "url": "http://127.0.0.1:8124/proyectos/6b179c2626f283e5790c8776",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 22,
+        "incomplete": []
+      },
+      "title": "PRY-001 · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Portal de matrículas"
+        },
+        {
+          "level": "H2",
+          "text": "Ciclo de vida"
+        },
+        {
+          "level": "H2",
+          "text": "1. Acta de constitución del proyecto"
+        },
+        {
+          "level": "H2",
+          "text": "2. Registro de interesados y matriz poder / interés"
+        },
+        {
+          "level": "H3",
+          "text": "Matriz poder / interés (4 cuadrantes)"
+        },
+        {
+          "level": "H4",
+          "text": "Gestionar de cerca"
+        },
+        {
+          "level": "H4",
+          "text": "Mantener satisfecho"
+        },
+        {
+          "level": "H4",
+          "text": "Mantener informado"
+        },
+        {
+          "level": "H4",
+          "text": "Monitorear"
+        },
+        {
+          "level": "H2",
+          "text": "Entregables de la fase Inicio"
+        },
+        {
+          "level": "H2",
+          "text": "Paso de fase"
+        },
+        {
+          "level": "H2",
+          "text": "Historial de pasos de fase"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Progreso del ciclo de vida del proyecto",
+          "id": ""
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        }
+      ]
+    },
+    {
+      "name": "superadmin-project-detail-2",
+      "url": "http://127.0.0.1:8124/proyectos/6b179c2726f283e5790c8778",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 25,
+        "incomplete": []
+      },
+      "title": "PRY-002 · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "App móvil de biblioteca"
+        },
+        {
+          "level": "H2",
+          "text": "Ciclo de vida"
+        },
+        {
+          "level": "H2",
+          "text": "1. Enfoque de desarrollo"
+        },
+        {
+          "level": "H2",
+          "text": "2. Descomposición del alcance (EDT / WBS o Backlog)"
+        },
+        {
+          "level": "H3",
+          "text": "Estructura de Desglose del Trabajo (EDT / WBS)"
+        },
+        {
+          "level": "H3",
+          "text": "Backlog de historias priorizadas"
+        },
+        {
+          "level": "H2",
+          "text": "3. Cronograma, hitos y diagrama de Gantt"
+        },
+        {
+          "level": "H2",
+          "text": "4. Presupuesto por partidas y curva planificada (PV)"
+        },
+        {
+          "level": "H2",
+          "text": "5. Aprobación y congelamiento de líneas base"
+        },
+        {
+          "level": "H2",
+          "text": "Entregables de la fase Planificación"
+        },
+        {
+          "level": "H2",
+          "text": "Paso de fase"
+        },
+        {
+          "level": "H2",
+          "text": "Historial de pasos de fase"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Progreso del ciclo de vida del proyecto",
+          "id": ""
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        }
+      ]
+    },
+    {
+      "name": "superadmin-project-detail-3",
+      "url": "http://127.0.0.1:8124/proyectos/6b179c2726f283e5790c877f",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 26,
+        "incomplete": []
+      },
+      "title": "PRY-003 · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "ERP de inventarios"
+        },
+        {
+          "level": "H2",
+          "text": "Ciclo de vida"
+        },
+        {
+          "level": "H2",
+          "text": "1. Tablero Kanban de ejecución"
+        },
+        {
+          "level": "H3",
+          "text": "Por hacer"
+        },
+        {
+          "level": "H3",
+          "text": "En curso"
+        },
+        {
+          "level": "H3",
+          "text": "En revisión"
+        },
+        {
+          "level": "H3",
+          "text": "Hecho"
+        },
+        {
+          "level": "H2",
+          "text": "2. Horas trabajadas y costos reales (AC)"
+        },
+        {
+          "level": "H3",
+          "text": "Registro de horas (0)"
+        },
+        {
+          "level": "H3",
+          "text": "Costos directos (0)"
+        },
+        {
+          "level": "H2",
+          "text": "3. Gestión de incidentes"
+        },
+        {
+          "level": "H2",
+          "text": "4. Entregables del producto y aceptación del cliente"
+        },
+        {
+          "level": "H2",
+          "text": "Entregables de la fase Ejecución"
+        },
+        {
+          "level": "H2",
+          "text": "Paso de fase"
+        },
+        {
+          "level": "H2",
+          "text": "Historial de pasos de fase"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Progreso del ciclo de vida del proyecto",
+          "id": ""
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        },
+        {
+          "tag": "A",
+          "text": "Limpiar",
+          "id": null,
+          "width": 43,
+          "height": 16,
+          "href": "http://127.0.0.1:8124/proyectos/6b179c2726f283e5790c877f"
+        }
+      ]
+    },
+    {
+      "name": "superadmin-project-detail-4",
+      "url": "http://127.0.0.1:8124/proyectos/6b179c2726f283e5790c8791",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 21,
+        "incomplete": []
+      },
+      "title": "PRY-004 · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Sistema de tutorías"
+        },
+        {
+          "level": "H2",
+          "text": "Ciclo de vida"
+        },
+        {
+          "level": "H2",
+          "text": "Seguimiento y control"
+        },
+        {
+          "level": "H2",
+          "text": "Control de cambios"
+        },
+        {
+          "level": "H2",
+          "text": "Seguimiento de riesgos"
+        },
+        {
+          "level": "H2",
+          "text": "Lecciones aprendidas en curso"
+        },
+        {
+          "level": "H2",
+          "text": "Entregables de la fase Seguimiento y control"
+        },
+        {
+          "level": "H2",
+          "text": "Paso de fase"
+        },
+        {
+          "level": "H2",
+          "text": "Historial de pasos de fase"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Progreso del ciclo de vida del proyecto",
+          "id": ""
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        }
+      ]
+    },
+    {
+      "name": "superadmin-project-detail-5",
+      "url": "http://127.0.0.1:8124/proyectos/6b179c2726f283e5790c87a9",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 21,
+        "incomplete": []
+      },
+      "title": "PRY-005 · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Migración a la nube"
+        },
+        {
+          "level": "H2",
+          "text": "Ciclo de vida"
+        },
+        {
+          "level": "H2",
+          "text": "Entregables de la fase Cierre"
+        },
+        {
+          "level": "H2",
+          "text": "Paso de fase"
+        },
+        {
+          "level": "H2",
+          "text": "Historial de pasos de fase"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Progreso del ciclo de vida del proyecto",
+          "id": ""
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        }
+      ]
+    },
+    {
+      "name": "superadmin-admin-1",
+      "url": "http://127.0.0.1:8124/admin/usuarios",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 20,
+        "incomplete": []
+      },
+      "title": "Usuarios · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Usuarios"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        },
+        {
+          "tag": "A",
+          "text": "Editar\na Ana Torres",
+          "id": null,
+          "width": 39,
+          "height": 19,
+          "href": "http://127.0.0.1:8124/admin/usuarios/6b179c2626f283e5790c8773/editar"
+        },
+        {
+          "tag": "A",
+          "text": "Editar\na Luis Paredes",
+          "id": null,
+          "width": 39,
+          "height": 19,
+          "href": "http://127.0.0.1:8124/admin/usuarios/6b179c2626f283e5790c8774/editar"
+        },
+        {
+          "tag": "A",
+          "text": "Editar\na María Jaramillo",
+          "id": null,
+          "width": 39,
+          "height": 19,
+          "href": "http://127.0.0.1:8124/admin/usuarios/6b179c2626f283e5790c8775/editar"
+        },
+        {
+          "tag": "A",
+          "text": "Editar\na PMO Superadmin",
+          "id": null,
+          "width": 39,
+          "height": 19,
+          "href": "http://127.0.0.1:8124/admin/usuarios/6b179c2626f283e5790c8772/editar"
+        }
+      ]
+    },
+    {
+      "name": "superadmin-admin-2",
+      "url": "http://127.0.0.1:8124/admin/plantillas-de-fase",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 23,
+        "incomplete": []
+      },
+      "title": "Plantillas de fase · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Plantillas de fase"
+        },
+        {
+          "level": "H2",
+          "text": "1. Inicio"
+        },
+        {
+          "level": "H2",
+          "text": "2. Planificación"
+        },
+        {
+          "level": "H2",
+          "text": "3. Ejecución"
+        },
+        {
+          "level": "H2",
+          "text": "4. Seguimiento y control"
+        },
+        {
+          "level": "H2",
+          "text": "5. Cierre"
+        },
+        {
+          "level": "H2",
+          "text": "Añadir entregable"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        },
+        {
+          "tag": "INPUT",
+          "text": "required",
+          "id": "f-required",
+          "width": 16,
+          "height": 16,
+          "href": null
+        }
+      ]
+    },
+    {
+      "name": "superadmin-admin-3",
+      "url": "http://127.0.0.1:8124/admin/auditoria",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 27,
+        "incomplete": []
+      },
+      "title": "Auditoría · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Bitácora de auditoría"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Paginación",
+          "id": ""
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        }
+      ]
+    },
+    {
+      "name": "superadmin-project-cmi",
+      "url": "http://127.0.0.1:8124/proyectos/6b179c2626f283e5790c8776/cmi-completo",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 23,
+        "incomplete": [
+          {
+            "id": "aria-prohibited-attr",
+            "impact": "serious",
+            "help": "Elements must only use permitted ARIA attributes"
+          }
+        ]
+      },
+      "title": "CMI · PRY-001 · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "CMI del proyecto · Portal de matrículas"
+        },
+        {
+          "level": "H2",
+          "text": "Fase actual"
+        },
+        {
+          "level": "H2",
+          "text": "Entregables obligatorios"
+        },
+        {
+          "level": "H2",
+          "text": "Avance del ciclo de vida"
+        },
+        {
+          "level": "H2",
+          "text": "Transición pendiente"
+        },
+        {
+          "level": "H2",
+          "text": "Semáforo de salud: Rojo"
+        },
+        {
+          "level": "H2",
+          "text": "Indicadores disponibles del CMI"
+        },
+        {
+          "level": "H3",
+          "text": "Financiera"
+        },
+        {
+          "level": "H3",
+          "text": "Clientes Interesados"
+        },
+        {
+          "level": "H3",
+          "text": "Procesos Internos"
+        },
+        {
+          "level": "H3",
+          "text": "Aprendizaje Crecimiento"
+        },
+        {
+          "level": "H3",
+          "text": "Instantáneas disponibles (más recientes primero)"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Exportar CMI del proyecto",
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Progreso del ciclo de vida del proyecto",
+          "id": ""
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        }
+      ]
+    },
+    {
+      "name": "manager-dashboard",
+      "url": "http://127.0.0.1:8124/",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 27,
+        "incomplete": []
+      },
+      "title": "Inicio · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Hola, Ana Torres"
+        },
+        {
+          "level": "H2",
+          "text": "Mis proyectos"
+        },
+        {
+          "level": "H2",
+          "text": "Proyectos por fase"
+        },
+        {
+          "level": "H2",
+          "text": "CMI del portafolio · señales disponibles por proyecto"
+        },
+        {
+          "level": "H2",
+          "text": "Estado de mis proyectos"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        },
+        {
+          "tag": "A",
+          "text": "PRY-001 · Portal de matrículas",
+          "id": null,
+          "width": 225,
+          "height": 22,
+          "href": "http://127.0.0.1:8124/proyectos/6b179c2626f283e5790c8776/cmi"
+        },
+        {
+          "tag": "A",
+          "text": "PRY-004 · Sistema de tutorías",
+          "id": null,
+          "width": 219,
+          "height": 22,
+          "href": "http://127.0.0.1:8124/proyectos/6b179c2726f283e5790c8791/cmi"
+        }
+      ]
+    },
+    {
+      "name": "manager-project-list",
+      "url": "http://127.0.0.1:8124/proyectos",
+      "axe": {
+        "violationCount": 0,
+        "critical": 0,
+        "serious": 0,
+        "violations": [],
+        "passes": 27,
+        "incomplete": []
+      },
+      "title": "Proyectos · Gestor PMBOK",
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Mis proyectos"
+        }
+      ],
+      "landmarks": [
+        {
+          "tag": "HEADER",
+          "ariaLabel": null,
+          "id": ""
+        },
+        {
+          "tag": "NAV",
+          "ariaLabel": "Navegación principal",
+          "id": ""
+        },
+        {
+          "tag": "MAIN",
+          "ariaLabel": null,
+          "id": "contenido"
+        }
+      ],
+      "undersizedTargets": [
+        {
+          "tag": "A",
+          "text": "Saltar al contenido",
+          "id": null,
+          "width": 1,
+          "height": 1,
+          "href": "#contenido"
+        },
+        {
+          "tag": "A",
+          "text": "PRY-001",
+          "id": null,
+          "width": 54,
+          "height": 19,
+          "href": "http://127.0.0.1:8124/proyectos/6b179c2626f283e5790c8776"
+        },
+        {
+          "tag": "A",
+          "text": "PRY-004",
+          "id": null,
+          "width": 54,
+          "height": 19,
+          "href": "http://127.0.0.1:8124/proyectos/6b179c2726f283e5790c8791"
+        }
+      ]
+    }
+  ],
+  "keyboard": {
+    "loginFirstTab": [
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      }
+    ],
+    "superadminDashboard": [
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "text": "Saltar al contenido",
+        "href": "#contenido",
+        "id": null,
+        "bounds": {
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 40
+        },
+        "outline": {
+          "style": "solid",
+          "width": "3px",
+          "color": "rgb(29, 78, 216)"
+        },
+        "visible": true
+      }
+    ]
+  },
+  "screenshots": [
+    "01-login-focus-skip.png",
+    "02-login.png",
+    "02b-password-recovery.png",
+    "03-login-error.png",
+    "04-superadmin-dashboard.png",
+    "05-superadmin-dashboard-keyboard.png",
+    "06-superadmin-projects.png",
+    "07-superadmin-project-1.png",
+    "07-superadmin-project-2.png",
+    "07-superadmin-project-3.png",
+    "07-superadmin-project-4.png",
+    "07-superadmin-project-5.png",
+    "08-admin-1.png",
+    "08-admin-2.png",
+    "08-admin-3.png",
+    "08-superadmin-project-cmi.png",
+    "09-manager-dashboard.png",
+    "10-manager-projects.png"
+  ],
+  "skipLinkFirstTab": {
+    "tag": "A",
+    "text": "Saltar al contenido",
+    "href": "#contenido",
+    "id": null,
+    "bounds": {
+      "x": 8,
+      "y": 8,
+      "width": 164,
+      "height": 40
+    },
+    "outline": {
+      "style": "solid",
+      "width": "3px",
+      "color": "rgb(29, 78, 216)"
+    },
+    "visible": true
+  },
+  "skipLinkAfterEnter": {
+    "tag": "MAIN",
+    "text": "Gestor PMBOK\n\nGestión de proyectos de software según el PMBOK 7.ª edición.\n\nCorreo electrónico *\nCon",
+    "href": null,
+    "id": "contenido",
+    "bounds": {
+      "x": 80,
+      "y": 0,
+      "width": 1280,
+      "height": 510
+    },
+    "outline": {
+      "style": "solid",
+      "width": "3px",
+      "color": "rgb(29, 78, 216)"
+    },
+    "visible": true
+  },
+  "managerVisibleProjectCodes": [
+    "PRY-001\tPortal de matrículas\tAna Torres\t1. Inicio\tActivo\t3 entregables",
+    "PRY-004\tSistema de tutorías\tAna Torres\t4. Seguimiento y control\tActivo\t2 entregables"
+  ],
+  "finishedAt": "2026-12-08T06:11:10.364Z"
+}

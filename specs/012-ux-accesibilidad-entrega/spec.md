@@ -1,7 +1,8 @@
 # Especificación: Auditoría de UX y accesibilidad, demo y documentación
 
 **Rama:** `012-ux-accesibilidad-entrega` · **Responsable:** Bryan Villa · **Iteración:** 4 · **Depende de:** 009, 010, 011
-**Estado:** ✅ Especificada y aclarada → **siguiente paso: `/speckit.plan`** (al final)
+**Estado:** T005 y T012 están completas con las comprobaciones y validaciones registradas en `tasks.md` y `research.md`. En T005 se verificaron los recorridos y acciones de teclado descritos allí, incluidos scroll con ArrowRight y retorno con Shift+Tab en Proyectos y Auditoría a 375×812. Esto no declara conformidad WCAG completa.
+**Avance actual:** 12 de 12 tareas completas (100 %). El alcance, las limitaciones y la evidencia ejecutada se detallan en `tasks.md`, `research.md` y `docs/auditoria-ux.md`.
 **Entrada:** "Antes de la entrega final necesitamos garantizar que la aplicación es fácil de usar y accesible…" (plan.md §4, spec 012)
 
 ## Escenarios de usuario y pruebas

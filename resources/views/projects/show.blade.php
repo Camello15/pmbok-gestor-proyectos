@@ -66,7 +66,7 @@
         <h2 id="paso-fase" class="mb-3 text-lg font-semibold">Paso de fase</h2>
         @if ($pendingTransition)
             <p class="mb-3">
-                Solicitud pendiente para pasar a <strong>{{ \App\Enums\Phase::from($pendingTransition['to'])->label() }}</strong>,
+                Solicitud pendiente para pasar a <strong>{{ ($pendingTransition['to'] ?? '') === 'cerrado' ? 'Proyecto cerrado' : \App\Enums\Phase::from($pendingTransition['to'])->label() }}</strong>,
                 enviada por {{ $pendingTransition['requested_by_name'] }} el {{ \Illuminate\Support\Carbon::parse($pendingTransition['requested_at'])->format('d/m/Y H:i') }}.
                 @if ($pendingTransition['request_comment']) Comentario: «{{ $pendingTransition['request_comment'] }}». @endif
             </p>
@@ -118,7 +118,7 @@
                     <tbody>
                         @foreach (array_reverse($project->transitions) as $t)
                             <tr>
-                                <td>{{ \App\Enums\Phase::from($t['from'])->label() }} → {{ \App\Enums\Phase::from($t['to'])->label() }}</td>
+                                <td>{{ \App\Enums\Phase::from($t['from'])->label() }} → {{ ($t['to'] ?? '') === 'cerrado' ? 'Proyecto cerrado' : \App\Enums\Phase::from($t['to'])->label() }}</td>
                                 <td>{{ $t['requested_by_name'] }}<br><span class="text-xs text-slate-600">{{ \Illuminate\Support\Carbon::parse($t['requested_at'])->format('d/m/Y H:i') }}</span></td>
                                 <td>{{ ucfirst($t['status']) }}</td>
                                 <td>@if ($t['decided_by_name']){{ $t['decided_by_name'] }}<br><span class="text-xs text-slate-600">{{ \Illuminate\Support\Carbon::parse($t['decided_at'])->format('d/m/Y H:i') }}</span>@else — @endif</td>
