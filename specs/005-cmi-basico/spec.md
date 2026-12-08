@@ -1,7 +1,7 @@
 # Especificación: CMI básico de proyecto y de portafolio
 
 **Rama:** `005-cmi-basico` · **Responsable:** Bryan Villa · **Iteración:** 1 (cierre del MVP) · **Depende de:** 003 (y 004 para datos de Inicio)
-**Estado:** T003–T020 implementadas y verificadas. T001 tiene acordadas las fronteras temporales del semáforo, pero mantiene pendiente el método de SC-002; T021 espera esa decisión y T022 un Quality Gate real de SonarQube aplicable a esta rama.
+**Estado:** T003–T021 implementadas y verificadas. SC-002 mantiene el umbral original `< 1 s`; su interpretación acordada y el resultado de T021 constan abajo y en `tasks.md`. T022 sigue pendiente de un Quality Gate real de SonarQube aplicable a la rama.
 **Entrada:** "Cada gerente necesita un cuadro de mando integral por proyecto que muestre de un vistazo la fase actual…" (plan.md §4, spec 005)
 
 ## Escenarios de usuario y pruebas
@@ -43,6 +43,7 @@
 ### Sesión 2026-12-07 (Camilo)
 - La alerta por menos del 50 % de entregables obligatorios completos se activa desde el día 15 inclusive (`>= 15` días).
 - Un rechazo es reciente si `decided_at >= now()->subDays(7)`; el instante exacto del límite está incluido y se usa la zona horaria `America/Guayaquil`.
+- **SC-002 (aprobado el 2026-12-08):** p95 del tiempo HTTP de `GET /` con ventana Prometheus de 1 minuto, 10 solicitudes de calentamiento y 100 solicitudes medidas. Se usa el dataset demo con exactamente cinco proyectos y sesión autenticada Superadmin; las 100 respuestas deben ser HTTP 200 y quedar dentro de la ventana. El p95 debe ser estrictamente inferior a 1 s. T021 verificó el criterio; evidencia en `evidence/T021-grafana-2026-12-08.json`.
 
 ## Notas para `/speckit.plan`
 - Datos disponibles hoy: ver la sección 6 de `specs/003-portafolio-fases/contracts/phase-service.md` (`daysInCurrentPhase()`, `progress()`, `pendingTransition()`, `transitions`).

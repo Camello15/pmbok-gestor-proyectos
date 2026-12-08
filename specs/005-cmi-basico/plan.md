@@ -102,10 +102,10 @@ Aplicar test-first de la constitución. Escribir primero:
 
 Mantener cobertura ≥ 80 % en la lógica nueva y ejecutar las verificaciones de calidad definidas por el proyecto en la etapa de implementación. Esta planificación no ejecuta pruebas.
 
-## Decisión pendiente de aclaración
+## Aclaraciones y resolución de SC-002
 
-No se resuelven por inferencia en el plan:
+El protocolo operativo de SC-002 fue aprobado el 2026-12-08; las aclaraciones funcionales de FR-003 y T002 que siguen mantienen su alcance anterior:
 
-1. El requisito SC-002 habla de carga “en menos de 1 s” y “se ve en Grafana”, pero no especifica estadístico, ventana ni número de muestras. Se usará la duración HTTP observada por la métrica existente; el criterio operativo exacto (una petición, promedio o p95) requiere definición para que la comprobación sea reproducible.
+1. Se adopta p95 del histograma HTTP de `GET /` en la ventana Prometheus existente de 1 minuto. Se hacen 10 solicitudes de calentamiento, se espera 65 s para excluirlas, y se miden 100 solicitudes secuenciales con sesión Superadmin autenticada y exactamente cinco proyectos; las 100 respuestas deben ser HTTP 200 y terminar dentro de la ventana. El p95 debe ser estrictamente menor que 1 s. T021 contiene el resultado medido en Grafana.
 2. La vista actual incluye tabla textual accesible y etiqueta `aria-label` en el canvas; ambas formas están dentro de la alternativa prevista por FR-003. No se requiere cambiar los criterios.
 3. T002 verificó el flujo de los datos de Inicio mediante los entregables embebidos en `Project` y `PhaseService`; no se añade lectura directa de `ProjectCharter`/`Stakeholder` ni indicadores que la Spec 005 no define.
