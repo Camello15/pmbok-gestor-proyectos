@@ -53,9 +53,9 @@ class PhaseTemplateSeeder extends Seeder
         [P::SeguimientoControl, 'lecciones_en_curso', 'Lecciones aprendidas en curso', D::Equipo, false, false, '008'],
 
         // Cierre · spec 009 (Cristina)
-        [P::Cierre, 'aceptacion_formal', 'Aceptación formal de todos los entregables', D::Entrega, true, false, '009'],
-        [P::Cierre, 'informe_final', 'Informe final frente a las líneas base', D::Medicion, true, false, '009'],
-        [P::Cierre, 'lecciones_aprendidas', 'Lecciones aprendidas consolidadas', D::Equipo, true, false, '009'],
+        [P::Cierre, 'aceptacion_formal', 'Aceptación formal de todos los entregables', D::Entrega, true, true, '009'],
+        [P::Cierre, 'informe_final', 'Informe final frente a las líneas base', D::Medicion, true, true, '009'],
+        [P::Cierre, 'lecciones_aprendidas', 'Lecciones aprendidas consolidadas', D::Equipo, true, true, '009'],
     ];
 
     public function run(): void
