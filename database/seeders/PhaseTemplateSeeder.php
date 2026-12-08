@@ -47,10 +47,10 @@ class PhaseTemplateSeeder extends Seeder
         [P::Ejecucion, 'entregables_presentados', 'Entregables presentados al cliente', D::Entrega, true, false, '007'],
 
         // Seguimiento y control · spec 008 (Bryan)
-        [P::SeguimientoControl, 'informe_valor_ganado', 'Informe de valor ganado', D::Medicion, true, false, '008'],
-        [P::SeguimientoControl, 'seguimiento_riesgos', 'Seguimiento de riesgos', D::Incertidumbre, true, false, '008'],
-        [P::SeguimientoControl, 'control_cambios', 'Solicitudes de cambio resueltas', D::Medicion, false, false, '008'],
-        [P::SeguimientoControl, 'lecciones_en_curso', 'Lecciones aprendidas en curso', D::Equipo, false, false, '008'],
+        [P::SeguimientoControl, 'informe_valor_ganado', 'Informe de valor ganado', D::Medicion, true, true, '008'],
+        [P::SeguimientoControl, 'seguimiento_riesgos', 'Seguimiento de riesgos', D::Incertidumbre, true, true, '008'],
+        [P::SeguimientoControl, 'control_cambios', 'Solicitudes de cambio resueltas', D::Medicion, false, true, '008'],
+        [P::SeguimientoControl, 'lecciones_en_curso', 'Lecciones aprendidas en curso', D::Equipo, false, true, '008'],
 
         // Cierre · spec 009 (Cristina)
         [P::Cierre, 'aceptacion_formal', 'Aceptación formal de todos los entregables', D::Entrega, true, true, '009'],

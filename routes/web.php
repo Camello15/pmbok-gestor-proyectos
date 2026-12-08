@@ -5,9 +5,12 @@ use App\Http\Controllers\Admin\PhaseTemplateController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\ChangeRequestController;
 use App\Http\Controllers\ClosureController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EvmHistoryController;
 use App\Http\Controllers\ExecutionController;
+use App\Http\Controllers\LessonLearnedController;
 use App\Http\Controllers\LessonRepositoryController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\PhaseTransitionController;
@@ -16,6 +19,7 @@ use App\Http\Controllers\PlanningRegisterController;
 use App\Http\Controllers\ProjectCharterController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDeliverableController;
+use App\Http\Controllers\RiskController;
 use App\Http\Controllers\ScorecardController;
 use App\Http\Controllers\StakeholderController;
 use App\Http\Controllers\StatusController;
@@ -146,6 +150,30 @@ Route::middleware('auth')->group(function () {
     Route::post('/proyectos/{project}/ejecucion/equipo', [ExecutionController::class, 'storeTeamMember'])
         ->middleware('phase:planificacion,ejecucion')
         ->name('projects.execution.team-members.store');
+
+    // Spec 008 · Seguimiento y control
+    Route::get('/proyectos/{project}/seguimiento-control/evm', [EvmHistoryController::class, 'index'])
+        ->name('projects.evm.history');
+    Route::post('/proyectos/{project}/seguimiento-control/evm', [EvmHistoryController::class, 'store'])
+        ->name('projects.evm.store');
+    Route::get('/proyectos/{project}/seguimiento-control/cambios', [ChangeRequestController::class, 'index'])
+        ->name('projects.changes.index');
+    Route::post('/proyectos/{project}/seguimiento-control/cambios', [ChangeRequestController::class, 'store'])
+        ->name('projects.changes.store');
+    Route::post('/proyectos/{project}/seguimiento-control/cambios/{changeRequest}/aprobar', [ChangeRequestController::class, 'approve'])
+        ->name('projects.changes.approve');
+    Route::post('/proyectos/{project}/seguimiento-control/cambios/{changeRequest}/rechazar', [ChangeRequestController::class, 'reject'])
+        ->name('projects.changes.reject');
+    Route::get('/proyectos/{project}/seguimiento-control/riesgos', [RiskController::class, 'index'])
+        ->name('projects.risks.index');
+    Route::post('/proyectos/{project}/seguimiento-control/riesgos', [RiskController::class, 'store'])
+        ->name('projects.risks.store');
+    Route::patch('/proyectos/{project}/seguimiento-control/riesgos/{risk}', [RiskController::class, 'updateStatus'])
+        ->name('projects.risks.status.update');
+    Route::get('/proyectos/{project}/seguimiento-control/lecciones', [LessonLearnedController::class, 'index'])
+        ->name('projects.lessons.index');
+    Route::post('/proyectos/{project}/seguimiento-control/lecciones', [LessonLearnedController::class, 'store'])
+        ->name('projects.lessons.store');
 
     // Spec 009 · fase de Cierre y repositorio de lecciones del portafolio
     Route::post('/proyectos/{project}/cierre/aceptacion-formal', [ClosureController::class, 'confirmFormalAcceptance'])

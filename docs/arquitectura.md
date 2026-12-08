@@ -50,3 +50,50 @@ flowchart TB
 - Specs 002: [`specs/002-usuarios-roles/data-model.md`](../specs/002-usuarios-roles/data-model.md)
 - Spec 003: [`specs/003-portafolio-fases/data-model.md`](../specs/003-portafolio-fases/data-model.md)
 - Specs 004-010: cada una añade su `data-model.md` en el plan.
+
+### Inventario MongoDB observado (Specs 001–011)
+
+MongoDB usa colecciones por modelo, con `project_id` como clave de alcance en los artefactos de proyecto. La integridad entre documentos y autorización se implementa en Services/Policies, no mediante foreign keys. El mapa refleja los modelos actuales del repositorio; no sustituye los contratos de cada Spec.
+
+```mermaid
+erDiagram
+  USERS ||--o{ PROJECTS : manager_id
+  PROJECTS ||--o{ AUDIT_LOGS : project_id
+  PROJECTS ||--o{ PROJECT_CHARTERS : project_id
+  PROJECTS ||--o{ STAKEHOLDERS : project_id
+  PROJECTS ||--o{ PROJECT_PLANS : project_id
+  PROJECTS ||--o{ WBS_ITEMS : project_id
+  PROJECTS ||--o{ BACKLOG_ITEMS : project_id
+  PROJECTS ||--o{ ACTIVITIES : project_id
+  PROJECTS ||--o{ BUDGET_ITEMS : project_id
+  PROJECTS ||--o{ BASELINES : project_id
+  PROJECTS ||--o{ TASKS : project_id
+  TASKS ||--o{ TASK_PROGRESS_LOG : task_id
+  PROJECTS ||--o{ TEAM_MEMBERS : project_id
+  PROJECTS ||--o{ TIME_ENTRIES : project_id
+  PROJECTS ||--o{ DIRECT_COSTS : project_id
+  PROJECTS ||--o{ INCIDENTS : project_id
+  PROJECTS ||--o{ CLIENT_DELIVERABLES : project_id
+  PROJECTS ||--o{ EVM_SNAPSHOTS : project_id
+  PROJECTS ||--o{ CHANGE_REQUESTS : project_id
+  PROJECTS ||--o{ RISKS : project_id
+  PROJECTS ||--o{ LESSONS_LEARNED : project_id
+  PROJECTS ||--o{ KPI_SNAPSHOTS : project_id
+  PROJECTS ||--o{ SPONSOR_SURVEYS : project_id
+  PROJECTS ||--o{ TRAININGS : project_id
+  PROJECTS ||--o{ TEAM_CHANGES : project_id
+  PROJECTS ||--o| PROJECT_CLOSURES : project_id
+  PROJECTS ||--o{ CONSOLIDATED_LESSONS : project_id
+```
+
+| Dominio/colección | Modelo(s) y forma de persistencia | Referencia del contrato |
+|---|---|---|
+| Identidad y gobierno | `users`, `audit_logs`, `phase_templates`; `projects` contiene embebidos `deliverables`, `transitions` y `phase_history`. | Specs 002–003; `app/Models/User.php`, `AuditLog.php`, `PhaseTemplate.php`, `Project.php`. |
+| Inicio | `project_charters`, `stakeholders`, cada documento referencia `project_id`. | Spec 004 `data-model.md`; modelos correspondientes. |
+| Planificación | `project_plans`, `wbs_items`, `backlog_items`, `activities`, `budget_items`, `team_members`, `baselines`. La línea base versionada guarda snapshots de alcance/actividades y el valor planificado mensual. | Spec 006 `data-model.md`; modelos de `app/Models/`. |
+| Ejecución | `tasks`, `task_progress_log`, `time_entries`, `direct_costs`, `incidents`, `client_deliverables`; tareas pueden referenciar `activity_id`; costos y horas relacionan tarea/miembro según cada modelo. | Spec 007 `data-model.md`; modelos de `app/Models/`. |
+| Seguimiento y control | `evm_snapshots`, `change_requests`, `risks`, `lessons_learned`, asociados al proyecto. Snapshot EVM conserva baseline, corte e indicadores de origen. | Spec 008 `spec.md`/`research.md`; `EvmSnapshot.php`, `ChangeRequest.php`, `Risk.php`, `LessonLearned.php`. |
+| Medición CMI | `kpi_definitions` global; `kpi_snapshots`, `sponsor_surveys`, `trainings` y `team_changes` asociados al proyecto. | Spec 010 `spec.md`/`research.md`; `KpiDefinition.php`, `KpiSnapshot.php`, `SponsorSurvey.php`, `Training.php`, `TeamChange.php`. |
+| Cierre | `project_closures` guarda aceptación, informe final y estado/aprobación; `consolidated_lessons` guarda lecciones consolidadas. | Spec 009 `data-model.md`; `ProjectClosure.php`, `ConsolidatedLesson.php`, `ClosureService.php`. |
+
+Los índices MongoDB existentes se declaran en `database/migrations/*_create_*_indexes.php`; las claves de proyecto/semana e idempotencia se describen en la documentación de Spec 008/010. Para campos y reglas completas de los dominios 004, 006 y 007, prevalecen los respectivos `data-model.md`.

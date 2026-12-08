@@ -10,22 +10,22 @@ Equipo de 3 integrantes. El reparto es **por capas**: cada persona tiene 4 specs
 
 ## Estado
 
-Actualizado el 8 de diciembre de 2026. 9 de las 12 specs están integradas en `main`.
+Actualizado el 8 de diciembre de 2026. Estado contrastado con las tareas de cada Spec en la copia integrada.
 
 | Spec | Responsable | Estado | Siguiente paso |
 |---|---|---|---|
-| 001 Base técnica y CI | Camilo | ✅ Integrada (PR #1); `main` protegida (PR obligatorio y 3 checks) | Crear el secreto `SONAR_TOKEN` en SonarCloud (T017, ver `specs/001-base-y-ci/quickstart.md`) |
-| 002 Usuarios, roles y auditoría | Camilo | ✅ Integrada (PR #1) | — |
-| 003 Portafolio y motor de fases | Camilo | ✅ Integrada (PR #1) | — |
-| 011 Observabilidad | Camilo | ✅ Integrada (PR #1) | Opcional: Alertmanager (T016) |
-| 004 Fase de Inicio | Cristina | ✅ Integrada (PRs #3 y #4) | — |
-| 006 Planificación | Cristina | ✅ Integrada (PR #5; entrega 3 con RACI, riesgos, comunicaciones y calidad) | — |
-| 007 Ejecución | Cristina | ✅ Integrada (PR #7) | — |
-| 009 Cierre | Cristina | ✅ Integrada (PR #8) | — |
-| 005 CMI básico | Bryan | ✅ Integrada (PR #6) | Pendientes T021 y T022 de su `tasks.md` |
-| 008 Seguimiento y control | Bryan | 📝 Especificada | `/speckit.plan` (ya existen la línea base de 006 y el AC/EV de 007) |
-| 010 CMI completo | Bryan | 📝 Especificada | `/speckit.plan` (después de 008) |
-| 012 UX, accesibilidad y entrega | Bryan | 📝 Especificada | Al final; el seeder de demostración ya tiene datos en cada fase |
+| 001 Base técnica y CI | Camilo | ✅ Spec, plan, tareas e implementación | Configurar los secretos de SonarQube (ver `specs/001-base-y-ci/quickstart.md`) |
+| 002 Usuarios, roles y auditoría | Camilo | ✅ Spec, plan, tareas e implementación | — |
+| 003 Portafolio y motor de fases | Camilo | ✅ Spec, plan, tareas e implementación | — |
+| 011 Observabilidad | Camilo | ✅ Spec, plan, tareas e implementación | — |
+| 004 Fase de Inicio | Cristina | ✅ Implementada e integrada | — |
+| 006 Planificación | Cristina | ✅ Implementada e integrada | — |
+| 007 Ejecución | Cristina | ✅ Implementada e integrada | — |
+| 009 Cierre | Cristina | ✅ Implementada e integrada | — |
+| 005 CMI básico | Bryan | ✅ Implementada | T021/T022 pendientes (método SC-002 y Quality Gate aplicable) |
+| 008 Seguimiento y control | Bryan | ✅ Implementada y cerrada funcionalmente | — |
+| 010 CMI completo | Bryan | ✅ Implementada y cerrada funcionalmente | — |
+| 012 UX, accesibilidad y entrega | Bryan | 🟡 10/12 completas, 2 parciales (91,67 %) | T005/T012 parciales |
 
 ## Orden sugerido para que nadie se bloquee
 

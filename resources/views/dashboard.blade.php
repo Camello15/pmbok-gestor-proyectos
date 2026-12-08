@@ -79,6 +79,96 @@
         </div>
     </section>
 
+    <section class="card mb-6 overflow-x-auto" aria-labelledby="cmi-portafolio-fuentes">
+        <h2 id="cmi-portafolio-fuentes" class="mb-3 text-lg font-semibold">CMI del portafolio · señales disponibles por proyecto</h2>
+        <p class="mb-3 text-sm text-slate-600">Se muestran valores de origen por proyecto, cobertura de indicadores y los agregados financieros disponibles. El score CMI solo se calcula con indicadores semaforizados en las cuatro perspectivas.</p>
+        @php($financialTotals = $portfolio['cmi_financial_totals'])
+        <dl class="mb-4 grid gap-3 sm:grid-cols-2">
+            <div class="rounded border p-3">
+                <dt class="text-sm text-slate-600">BAC total disponible en snapshots EVM</dt>
+                <dd class="font-semibold">{{ $financialTotals['bac'] ?? 'Sin datos verificables' }} · {{ $financialTotals['bac_projects'] }}/{{ $financialTotals['portfolio_projects'] }} proyectos con fuente</dd>
+            </div>
+            <div class="rounded border p-3">
+                <dt class="text-sm text-slate-600">AC total disponible en snapshots EVM</dt>
+                <dd class="font-semibold">{{ $financialTotals['ac'] ?? 'Sin datos verificables' }} · {{ $financialTotals['ac_projects'] }}/{{ $financialTotals['portfolio_projects'] }} proyectos con fuente</dd>
+            </div>
+        </dl>
+        @if ($user->isSuperadmin())
+            <nav class="mb-3 flex gap-3" aria-label="Exportar CMI del portafolio">
+                <a class="text-brand-700 underline" href="{{ route('cmi.portfolio.export', 'pdf') }}">Exportar PDF</a>
+                <a class="text-brand-700 underline" href="{{ route('cmi.portfolio.export', 'xlsx') }}">Exportar Excel</a>
+            </nav>
+        @endif
+        @if (count($portfolio['cmi_projects']) > 0)
+            <table class="w-full text-left">
+                <thead><tr class="border-b">
+                    <th class="px-2 py-2">Proyecto</th><th class="px-2 py-2">Fase</th>
+                    <th class="px-2 py-2">CPI</th><th class="px-2 py-2">SPI</th>
+                    <th class="px-2 py-2">EAC</th><th class="px-2 py-2">BAC</th><th class="px-2 py-2">VAC (BAC−EAC)</th>
+                    <th class="px-2 py-2">Incidentes cliente abiertos</th>
+                    <th class="px-2 py-2">Riesgos altos abiertos</th>
+                    <th class="px-2 py-2">Lecciones</th><th class="px-2 py-2">Horas de capacitación</th>
+                    <th class="px-2 py-2">Disponibilidad por perspectiva</th>
+                </tr></thead>
+                <tbody>
+                    @foreach ($portfolio['cmi_projects'] as $item)
+                        @php($signals = $item['signals'])
+                        <tr class="border-b">
+                            <td class="px-2 py-2"><a class="text-brand-700 underline" href="{{ route('projects.cmi.full', $item['project']) }}">{{ $item['project']->code }} · {{ $item['project']->name }}</a></td>
+                            <td class="px-2 py-2">{{ $item['project']->current_phase->label() }}</td>
+                            <td class="px-2 py-2">{{ $signals['financiera']['cpi'] ?? '—' }}</td>
+                            <td class="px-2 py-2">{{ $signals['procesos_internos']['spi'] ?? '—' }}</td>
+                            <td class="px-2 py-2">{{ $signals['financiera']['eac'] ?? '—' }}</td>
+                            <td class="px-2 py-2">{{ $signals['financiera']['bac'] ?? '—' }}</td>
+                            <td class="px-2 py-2">{{ $signals['financiera']['vac'] ?? '—' }}</td>
+                            <td class="px-2 py-2">{{ $signals['clientes_interesados']['incidentes_abiertos_cliente'] }}</td>
+                            <td class="px-2 py-2">{{ $signals['procesos_internos']['riesgos_altos_abiertos'] }}</td>
+                            <td class="px-2 py-2">{{ $signals['aprendizaje_crecimiento']['lecciones_registradas'] }}</td>
+                            <td class="px-2 py-2">{{ $signals['aprendizaje_crecimiento']['horas_capacitacion'] }}</td>
+                            <td class="px-2 py-2">
+                                <ul>
+                                    @foreach ($item['availability'] as $perspective => $coverage)
+                                        <li>{{ str($perspective)->replace('_', ' ')->title() }}: {{ $coverage['available'] }}/{{ $coverage['total'] }} indicadores disponibles</li>
+                                    @endforeach
+                                </ul>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @else
+            <p>No hay proyectos visibles para consolidar.</p>
+        @endif
+    </section>
+
+    @if ($user->isSuperadmin())
+        <section class="card mb-6 overflow-x-auto" aria-labelledby="ranking-cmi-portafolio">
+            <h2 id="ranking-cmi-portafolio" class="mb-3 text-lg font-semibold">Ranking de salud CMI</h2>
+            <p class="mb-3 text-sm text-slate-600">Solo participan proyectos con al menos un KPI semaforizado en las cuatro perspectivas. Cada perspectiva pesa 25 %; los indicadores sin semáforo no se convierten en cero.</p>
+            @if (count($portfolio['cmi_ranked_projects']) > 0)
+                <table class="w-full text-left">
+                    <thead><tr class="border-b"><th class="px-2 py-2">Puesto</th><th class="px-2 py-2">Proyecto</th><th class="px-2 py-2">Score</th><th class="px-2 py-2">Cobertura por perspectiva</th></tr></thead>
+                    <tbody>
+                        @foreach ($portfolio['cmi_ranked_projects'] as $ranked)
+                            <tr class="border-b">
+                                <td class="px-2 py-2">{{ $ranked['rank'] }}</td>
+                                <td class="px-2 py-2">{{ $ranked['project']->code }} · {{ $ranked['project']->name }}</td>
+                                <td class="px-2 py-2">{{ number_format($ranked['score'], 2) }}/100</td>
+                                <td class="px-2 py-2">
+                                    @foreach ($ranked['score_coverage'] as $perspective => $coverage)
+                                        <span class="block">{{ str($perspective)->replace('_', ' ')->title() }}: {{ $coverage['applicable'] }}/{{ $coverage['total'] }}</span>
+                                    @endforeach
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @else
+                <p>No hay proyectos con cobertura semaforizada en las cuatro perspectivas; no se calcula score ni ranking.</p>
+            @endif
+        </section>
+    @endif
+
     @if ($user->isSuperadmin())
         <section class="card mb-6" aria-labelledby="proyectos-alerta">
             <h2 id="proyectos-alerta" class="mb-3 text-lg font-semibold">Proyectos con alertas</h2>

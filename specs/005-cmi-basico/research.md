@@ -22,8 +22,8 @@
 7. Activar la alerta por menos del 50 % de entregables obligatorios desde el día 15 inclusive (`>= 15` días), según decisión aprobada por Camilo el 2026-12-07.
 8. Considerar reciente un rechazo cuando `decided_at >= now()->subDays(7)`, incluido el instante límite y usando `America/Guayaquil`, según decisión aprobada por Camilo el 2026-12-07.
 
-## Aspecto sin definición suficiente
+## Resolución aprobada de SC-002
 
-- SC-002 fija menos de un segundo para `/` con cinco proyectos y su observación en Grafana, pero no define estadístico, ventana ni cantidad de muestras. T001 mantiene explícitamente estos parámetros pendientes; las mediciones de T021 no se adoptan como sustituto de esa decisión.
+- El 2026-12-08 se aprobó medir p95 HTTP de `GET /` en la ventana Prometheus de 1 minuto, tras 10 calentamientos, con 100 solicitudes secuenciales medidas, exactamente cinco proyectos demo, sesión Superadmin y todas las respuestas HTTP 200 dentro de la ventana; umbral estricto `< 1 s`. T021 lo verificó en Grafana. Evidencia: `evidence/T021-grafana-2026-12-08.json`.
 
 T002 comprobó que los entregables de Inicio de 004 llegan al CMI a través de `Project` y `PhaseService`; la Spec 005 no exige un KPI adicional ni acceso directo a los modelos de 004. La vista usa tabla y `aria-label`, conforme a las alternativas ya expresadas en FR-003. Ninguno de estos hechos cambia los criterios de aceptación.

@@ -30,7 +30,7 @@ return [
     'digits' => 'El campo :attribute debe tener :digits dígitos.',
     'digits_between' => 'El campo :attribute debe tener entre :min y :max dígitos.',
     'distinct' => 'El campo :attribute tiene un valor repetido.',
-    'email' => 'El campo :attribute debe ser un correo electrónico válido.',
+    'email' => 'El campo :attribute debe contener una dirección de correo electrónico válida.',
     'enum' => 'El valor seleccionado en :attribute no es válido.',
     'exists' => 'El valor seleccionado en :attribute no existe.',
     'file' => 'El campo :attribute debe ser un archivo.',

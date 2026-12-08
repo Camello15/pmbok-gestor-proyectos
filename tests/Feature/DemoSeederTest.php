@@ -4,9 +4,14 @@ namespace Tests\Feature;
 
 use App\Enums\Phase;
 use App\Models\Baseline;
+use App\Models\ChangeRequest;
 use App\Models\ClientDeliverable;
+use App\Models\EvmSnapshot;
+use App\Models\LessonLearned;
 use App\Models\Project;
 use App\Models\ProjectCharter;
+use App\Models\ProjectClosure;
+use App\Models\Risk;
 use App\Models\Task;
 use App\Services\ClosureService;
 use App\Services\ScorecardService;
@@ -45,6 +50,32 @@ class DemoSeederTest extends TestCase
 
         // Cierre: todos los entregables del cliente de PRY-005 están aceptados.
         $this->assertSame(0, ClientDeliverable::where('project_id', $id('PRY-005'))->where('status', '!=', 'aceptado')->count());
+        $closure = ProjectClosure::where('project_id', $id('PRY-005'))->firstOrFail();
+        $this->assertNotNull($closure->formal_acceptance_confirmed_at);
+        $this->assertNotNull($closure->final_report);
+
+        // Seguimiento y control usa los servicios de Spec 008 y completa sus entregables automáticos.
+        foreach (['PRY-004', 'PRY-005'] as $code) {
+            $seguimientoId = $id($code);
+            $this->assertTrue(EvmSnapshot::where('project_id', $seguimientoId)->exists());
+            $this->assertTrue(ChangeRequest::where('project_id', $seguimientoId)
+                ->where('status', ChangeRequest::STATUS_REJECTED)
+                ->exists());
+            $this->assertTrue(Risk::where('project_id', $seguimientoId)
+                ->where('severity_level', 'alta')
+                ->where('status', 'abierto')
+                ->exists());
+            $this->assertTrue(LessonLearned::where('project_id', $seguimientoId)->exists());
+        }
+        $followUpProject = Project::where('code', 'PRY-004')->firstOrFail();
+        foreach (['informe_valor_ganado', 'seguimiento_riesgos', 'control_cambios', 'lecciones_en_curso'] as $key) {
+            $deliverable = collect($followUpProject->deliverables)->firstWhere('key', $key);
+            $this->assertTrue(
+                $deliverable['completed'],
+                "Se esperaba que {$key} estuviera completo en PRY-004.",
+            );
+            $this->assertTrue($deliverable['auto'], "Se esperaba que {$key} solo se completara desde su servicio.");
+        }
     }
 
     public function test_el_informe_final_tiene_valor_ganado(): void

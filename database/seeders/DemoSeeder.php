@@ -11,13 +11,17 @@ use App\Models\Task;
 use App\Models\TeamMember;
 use App\Models\User;
 use App\Models\WbsItem;
+use App\Services\ChangeRequestService;
 use App\Services\ClosureService;
+use App\Services\EvmReportService;
 use App\Services\ExecutionService;
 use App\Services\InicioService;
+use App\Services\LessonLearnedService;
 use App\Services\PhaseService;
 use App\Services\PlanningRegistersService;
 use App\Services\PlanningService;
 use App\Services\ProjectService;
+use App\Services\RiskService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 
@@ -32,9 +36,8 @@ use Illuminate\Database\Seeder;
  * Estados de salud del CMI: PRY-002 queda en amarillo (35 días en Planificación) y
  * PRY-004 en rojo (fecha de finalización vencida). El resto, en verde.
  *
- * Los entregables de la spec 008 (Seguimiento y control) y los manuales de Planificación
- * (RACI, riesgos, comunicaciones y calidad) se marcan con una evidencia de texto hasta que
- * sus módulos existan.
+ * Los artefactos de las fases usan los servicios de sus Specs; el proyecto de cierre queda
+ * con aceptación e informe listos y con la consolidación de lecciones pendiente.
  */
 class DemoSeeder extends Seeder
 {
@@ -48,6 +51,10 @@ class DemoSeeder extends Seeder
         private readonly PlanningRegistersService $registers,
         private readonly ExecutionService $execution,
         private readonly ClosureService $closure,
+        private readonly EvmReportService $evmReports,
+        private readonly ChangeRequestService $changeRequests,
+        private readonly RiskService $risks,
+        private readonly LessonLearnedService $lessons,
     ) {}
 
     public function run(): void
@@ -107,6 +114,7 @@ class DemoSeeder extends Seeder
                 continue;
             }
             $this->advance($project, $manager);
+            $this->seedSeguimientoControl($project, $manager);
 
             if ($targetPhase === Phase::SeguimientoControl) {
                 // Fecha de finalización vencida: el CMI lo muestra en rojo.
@@ -115,7 +123,6 @@ class DemoSeeder extends Seeder
 
                 continue;
             }
-            $this->completeManual($project, $manager, Phase::SeguimientoControl, 'Informe de seguimiento revisado con la PMO.');
             $this->advance($project, $manager);
 
             $this->seedCierre($project, $manager);
@@ -415,6 +422,53 @@ class DemoSeeder extends Seeder
             $manager,
             'El proyecto cumplió el alcance con un costo 4 % menor al planificado.',
         );
+    }
+
+    private function seedSeguimientoControl(Project $project, User $manager): void
+    {
+        $this->evmReports->generate($project, CarbonImmutable::now()->toDateString(), $manager);
+
+        $this->risks->create($project, [
+            'description' => 'Riesgo de demora en la validación de datos maestros.',
+            'category' => 'cronograma',
+            'probability' => 4,
+            'impact' => 4,
+            'response_strategy' => 'mitigar',
+            'response_plan' => 'Acordar fechas de validación y un responsable alterno con el cliente.',
+            'owner' => $manager->name,
+            'trigger' => 'La validación supera tres días hábiles.',
+            'status' => 'abierto',
+        ], $manager);
+
+        $trackedRisk = $this->risks->create($project, [
+            'description' => 'Riesgo de disponibilidad del entorno de pruebas.',
+            'category' => 'tecnico',
+            'probability' => 2,
+            'impact' => 3,
+            'response_strategy' => 'mitigar',
+            'response_plan' => 'Reservar una ventana semanal de mantenimiento.',
+            'owner' => $manager->name,
+            'trigger' => 'Interrupción del entorno durante una prueba.',
+            'status' => 'abierto',
+        ], $manager);
+        $this->risks->updateStatus($project, $trackedRisk, 'en_seguimiento', $manager);
+
+        $change = $this->changeRequests->create($project, [
+            'description' => 'Ampliar el horario de soporte durante la salida a producción.',
+            'justification' => 'La puesta en producción requiere cobertura fuera del horario habitual.',
+            'type' => 'costo',
+            'impact_days' => 0,
+            'impact_cost' => 0,
+            'affected_deliverables' => [],
+        ], $manager);
+        $this->changeRequests->reject($project, $change, $this->pmo, 'Se mantiene el horario aprobado en la línea base.');
+
+        $this->lessons->create($project, [
+            'situation' => 'La validación temprana de datos redujo retrabajo durante las pruebas.',
+            'what_worked_or_not' => 'Las revisiones semanales detectaron inconsistencias antes de la integración.',
+            'recommendation' => 'Acordar con el cliente un conjunto de datos de prueba al inicio de cada proyecto.',
+            'domain' => 'interesados',
+        ], $manager);
     }
 
     /**
