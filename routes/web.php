@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExecutionController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\PhaseTransitionController;
 use App\Http\Controllers\PlanningController;
@@ -64,7 +65,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/proyectos/{project}/interesados/{stakeholder}', [StakeholderController::class, 'destroy'])
         ->name('projects.stakeholders.destroy');
 
-    // Spec 006 · fase de Planificación (entrega 1: enfoque, EDT/backlog y cronograma)
+    // Spec 006 · fase de Planificación
     Route::post('/proyectos/{project}/planificacion/enfoque', [PlanningController::class, 'storeApproach'])
         ->name('projects.planning.approach.store');
     Route::post('/proyectos/{project}/planificacion/edt', [PlanningController::class, 'storeWbs'])
@@ -87,6 +88,32 @@ Route::middleware('auth')->group(function () {
         ->name('projects.planning.budget.destroy');
     Route::post('/proyectos/{project}/planificacion/lineas-base/aprobar', [PlanningController::class, 'approveBaseline'])
         ->name('projects.planning.baselines.approve');
+
+    // Spec 007 · fase de Ejecución
+    Route::post('/proyectos/{project}/ejecucion/tareas/sincronizar-linea-base', [ExecutionController::class, 'syncBaselineTasks'])
+        ->name('projects.execution.tasks.sync-baseline');
+    Route::post('/proyectos/{project}/ejecucion/tareas', [ExecutionController::class, 'storeTask'])
+        ->name('projects.execution.tasks.store');
+    Route::patch('/proyectos/{project}/ejecucion/tareas/{task}', [ExecutionController::class, 'updateTask'])
+        ->name('projects.execution.tasks.update');
+    Route::post('/proyectos/{project}/ejecucion/equipo', [ExecutionController::class, 'storeTeamMember'])
+        ->name('projects.execution.team-members.store');
+    Route::post('/proyectos/{project}/ejecucion/horas', [ExecutionController::class, 'storeTimeEntry'])
+        ->name('projects.execution.time-entries.store');
+    Route::post('/proyectos/{project}/ejecucion/costos-directos', [ExecutionController::class, 'storeDirectCost'])
+        ->name('projects.execution.direct-costs.store');
+    Route::post('/proyectos/{project}/ejecucion/incidentes', [ExecutionController::class, 'storeIncident'])
+        ->name('projects.execution.incidents.store');
+    Route::patch('/proyectos/{project}/ejecucion/incidentes/{incident}', [ExecutionController::class, 'updateIncident'])
+        ->name('projects.execution.incidents.update');
+    Route::post('/proyectos/{project}/ejecucion/entregables-cliente', [ExecutionController::class, 'storeClientDeliverable'])
+        ->name('projects.execution.client-deliverables.store');
+    Route::post('/proyectos/{project}/ejecucion/entregables-cliente/{clientDeliverable}/presentar', [ExecutionController::class, 'presentClientDeliverable'])
+        ->name('projects.execution.client-deliverables.present');
+    Route::post('/proyectos/{project}/ejecucion/entregables-cliente/{clientDeliverable}/aceptar', [ExecutionController::class, 'acceptClientDeliverable'])
+        ->name('projects.execution.client-deliverables.accept');
+    Route::post('/proyectos/{project}/ejecucion/entregables-cliente/{clientDeliverable}/rechazar', [ExecutionController::class, 'rejectClientDeliverable'])
+        ->name('projects.execution.client-deliverables.reject');
 
     // Spec 002 y 003 · administración (solo Superadmin)
     Route::prefix('admin')->name('admin.')->middleware('role:superadmin')->group(function () {
