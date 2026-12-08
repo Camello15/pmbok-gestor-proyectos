@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\SeguimientoControl;
 
+use App\Enums\Phase;
 use App\Models\AuditLog;
 use App\Models\Baseline;
 use App\Models\EvmSnapshot;
@@ -159,6 +160,7 @@ class EvmSnapshotTest extends TestCase
         return Project::factory()->create([
             'code' => $code,
             'manager_id' => (string) $manager->getKey(),
+            'current_phase' => Phase::SeguimientoControl->value,
         ]);
     }
 

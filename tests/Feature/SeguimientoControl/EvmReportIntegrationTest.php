@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\SeguimientoControl;
 
+use App\Enums\Phase;
 use App\Models\Activity;
 use App\Models\BudgetItem;
 use App\Models\DirectCost;
@@ -20,7 +21,7 @@ class EvmReportIntegrationTest extends TestCase
     public function test_genera_snapshot_con_planning_y_execution_y_completa_entregable(): void
     {
         $manager = $this->gerente();
-        $project = Project::factory()->managedBy($manager)->create();
+        $project = Project::factory()->managedBy($manager)->create(['current_phase' => Phase::SeguimientoControl->value]);
         $wbs = WbsItem::create([
             'project_id' => (string) $project->getKey(),
             'code' => '1',
@@ -134,7 +135,7 @@ class EvmReportIntegrationTest extends TestCase
     {
         $manager = $this->gerente();
         $outsider = $this->gerente();
-        $project = Project::factory()->managedBy($manager)->create();
+        $project = Project::factory()->managedBy($manager)->create(['current_phase' => Phase::SeguimientoControl->value]);
 
         $this->actingAs($outsider)
             ->post(route('projects.evm.store', $project), ['cutoff_date' => '2026-12-07'])
@@ -144,7 +145,7 @@ class EvmReportIntegrationTest extends TestCase
     public function test_no_guarda_ni_completa_entregable_sin_baseline(): void
     {
         $manager = $this->gerente();
-        $project = Project::factory()->managedBy($manager)->create();
+        $project = Project::factory()->managedBy($manager)->create(['current_phase' => Phase::SeguimientoControl->value]);
 
         $this->actingAs($manager)
             ->post(route('projects.evm.store', $project), ['cutoff_date' => '2026-12-07'])

@@ -151,29 +151,32 @@ Route::middleware('auth')->group(function () {
         ->middleware('phase:planificacion,ejecucion')
         ->name('projects.execution.team-members.store');
 
-    // Spec 008 · Seguimiento y control
+    // Spec 008 · Seguimiento y control. Las consultas siempre están disponibles; los registros,
+    // desde Ejecución (el EVM se usa desde Ejecución y sus entregables son de Seguimiento y control).
     Route::get('/proyectos/{project}/seguimiento-control/evm', [EvmHistoryController::class, 'index'])
         ->name('projects.evm.history');
-    Route::post('/proyectos/{project}/seguimiento-control/evm', [EvmHistoryController::class, 'store'])
-        ->name('projects.evm.store');
     Route::get('/proyectos/{project}/seguimiento-control/cambios', [ChangeRequestController::class, 'index'])
         ->name('projects.changes.index');
-    Route::post('/proyectos/{project}/seguimiento-control/cambios', [ChangeRequestController::class, 'store'])
-        ->name('projects.changes.store');
-    Route::post('/proyectos/{project}/seguimiento-control/cambios/{changeRequest}/aprobar', [ChangeRequestController::class, 'approve'])
-        ->name('projects.changes.approve');
-    Route::post('/proyectos/{project}/seguimiento-control/cambios/{changeRequest}/rechazar', [ChangeRequestController::class, 'reject'])
-        ->name('projects.changes.reject');
     Route::get('/proyectos/{project}/seguimiento-control/riesgos', [RiskController::class, 'index'])
         ->name('projects.risks.index');
-    Route::post('/proyectos/{project}/seguimiento-control/riesgos', [RiskController::class, 'store'])
-        ->name('projects.risks.store');
-    Route::patch('/proyectos/{project}/seguimiento-control/riesgos/{risk}', [RiskController::class, 'updateStatus'])
-        ->name('projects.risks.status.update');
     Route::get('/proyectos/{project}/seguimiento-control/lecciones', [LessonLearnedController::class, 'index'])
         ->name('projects.lessons.index');
-    Route::post('/proyectos/{project}/seguimiento-control/lecciones', [LessonLearnedController::class, 'store'])
-        ->name('projects.lessons.store');
+    Route::middleware('phase:ejecucion,seguimiento_control')->group(function () {
+        Route::post('/proyectos/{project}/seguimiento-control/evm', [EvmHistoryController::class, 'store'])
+            ->name('projects.evm.store');
+        Route::post('/proyectos/{project}/seguimiento-control/cambios', [ChangeRequestController::class, 'store'])
+            ->name('projects.changes.store');
+        Route::post('/proyectos/{project}/seguimiento-control/cambios/{changeRequest}/aprobar', [ChangeRequestController::class, 'approve'])
+            ->name('projects.changes.approve');
+        Route::post('/proyectos/{project}/seguimiento-control/cambios/{changeRequest}/rechazar', [ChangeRequestController::class, 'reject'])
+            ->name('projects.changes.reject');
+        Route::post('/proyectos/{project}/seguimiento-control/riesgos', [RiskController::class, 'store'])
+            ->name('projects.risks.store');
+        Route::patch('/proyectos/{project}/seguimiento-control/riesgos/{risk}', [RiskController::class, 'updateStatus'])
+            ->name('projects.risks.status.update');
+        Route::post('/proyectos/{project}/seguimiento-control/lecciones', [LessonLearnedController::class, 'store'])
+            ->name('projects.lessons.store');
+    });
 
     // Spec 009 · fase de Cierre y repositorio de lecciones del portafolio
     Route::post('/proyectos/{project}/cierre/aceptacion-formal', [ClosureController::class, 'confirmFormalAcceptance'])
