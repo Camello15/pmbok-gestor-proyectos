@@ -17,6 +17,7 @@
                 <ul class="flex flex-wrap gap-4 text-sm">
                     <li><a href="{{ route('dashboard') }}" class="nav-link" @if(request()->routeIs('dashboard')) aria-current="page" @endif>Inicio</a></li>
                     <li><a href="{{ route('projects.index') }}" class="nav-link" @if(request()->routeIs('projects.*')) aria-current="page" @endif>Proyectos</a></li>
+                    <li><a href="{{ route('lessons.repository') }}" class="nav-link" @if(request()->routeIs('lessons.*')) aria-current="page" @endif>Lecciones aprendidas</a></li>
                     @if(auth()->user()->isSuperadmin())
                         <li><a href="{{ route('admin.users.index') }}" class="nav-link" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif>Usuarios</a></li>
                         <li><a href="{{ route('admin.phase-templates.index') }}" class="nav-link" @if(request()->routeIs('admin.phase-templates.*')) aria-current="page" @endif>Plantillas de fase</a></li>

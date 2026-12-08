@@ -5,8 +5,10 @@ use App\Http\Controllers\Admin\PhaseTemplateController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\ClosureController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExecutionController;
+use App\Http\Controllers\LessonRepositoryController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\PhaseTransitionController;
 use App\Http\Controllers\PlanningController;
@@ -114,6 +116,22 @@ Route::middleware('auth')->group(function () {
         ->name('projects.execution.client-deliverables.accept');
     Route::post('/proyectos/{project}/ejecucion/entregables-cliente/{clientDeliverable}/rechazar', [ExecutionController::class, 'rejectClientDeliverable'])
         ->name('projects.execution.client-deliverables.reject');
+
+    // Spec 009 · fase de Cierre y repositorio de lecciones del portafolio
+    Route::post('/proyectos/{project}/cierre/aceptacion-formal', [ClosureController::class, 'confirmFormalAcceptance'])
+        ->name('projects.closure.formal-acceptance');
+    Route::post('/proyectos/{project}/cierre/informe-final', [ClosureController::class, 'storeFinalReport'])
+        ->name('projects.closure.final-report.store');
+    Route::get('/proyectos/{project}/cierre/informe-final.pdf', [ClosureController::class, 'downloadFinalReportPdf'])
+        ->name('projects.closure.final-report.pdf');
+    Route::post('/proyectos/{project}/cierre/lecciones', [ClosureController::class, 'storeConsolidatedLesson'])
+        ->name('projects.closure.lessons.store');
+    Route::post('/proyectos/{project}/cierre/solicitar', [ClosureController::class, 'requestClosure'])
+        ->name('projects.closure.request');
+    Route::post('/proyectos/{project}/cierre/decision', [ClosureController::class, 'decideClosure'])
+        ->name('projects.closure.decide');
+    Route::get('/lecciones-aprendidas', LessonRepositoryController::class)
+        ->name('lessons.repository');
 
     // Spec 002 y 003 · administración (solo Superadmin)
     Route::prefix('admin')->name('admin.')->middleware('role:superadmin')->group(function () {
