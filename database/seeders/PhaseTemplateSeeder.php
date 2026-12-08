@@ -34,10 +34,10 @@ class PhaseTemplateSeeder extends Seeder
         [P::Planificacion, 'edt_backlog', 'EDT/WBS o backlog priorizado', D::Planificacion, true, true, '006'],
         [P::Planificacion, 'cronograma', 'Cronograma con hitos (Gantt)', D::Planificacion, true, true, '006'],
         [P::Planificacion, 'presupuesto', 'Presupuesto por partidas', D::Planificacion, true, true, '006'],
-        [P::Planificacion, 'matriz_raci', 'Matriz RACI', D::Equipo, true, false, '006'],
+        [P::Planificacion, 'matriz_raci', 'Matriz RACI', D::Equipo, true, true, '006'],
         [P::Planificacion, 'registro_riesgos', 'Registro de riesgos', D::Incertidumbre, true, true, '006'],
-        [P::Planificacion, 'plan_comunicaciones', 'Plan de comunicaciones', D::Interesados, true, false, '006'],
-        [P::Planificacion, 'criterios_calidad', 'Criterios de calidad y aceptación', D::Entrega, true, false, '006'],
+        [P::Planificacion, 'plan_comunicaciones', 'Plan de comunicaciones', D::Interesados, true, true, '006'],
+        [P::Planificacion, 'criterios_calidad', 'Criterios de calidad y aceptación', D::Entrega, true, true, '006'],
         [P::Planificacion, 'lineas_base', 'Líneas base de alcance, cronograma y costo aprobadas', D::Planificacion, true, true, '006'],
 
         // Ejecución · spec 007 (Cristina)

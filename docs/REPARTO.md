@@ -12,8 +12,6 @@ Equipo de 3 integrantes. El reparto es **por capas**: cada persona tiene 4 specs
 
 Actualizado el 8 de diciembre de 2026. Estado contrastado con las tareas de cada Spec en la copia integrada.
 
-Actualizado el 8 de diciembre de 2026. Estado contrastado con las tareas de cada Spec en la copia integrada.
-
 | Spec | Responsable | Estado | Siguiente paso |
 |---|---|---|---|
 | 001 Base técnica y CI | Camilo | ✅ Spec, plan, tareas e implementación | Configurar los secretos de SonarQube (ver `specs/001-base-y-ci/quickstart.md`) |
