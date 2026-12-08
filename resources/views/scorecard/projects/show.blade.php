@@ -1,9 +1,17 @@
 @extends('layouts.app')
 @section('title', 'CMI · '.$project->code)
 @section('content')
+    @php
+        $historyFilters = $historyFilters ?? [];
+        $definitions = $definitions ?? [];
+    @endphp
     <div class="mb-6">
         <p class="text-sm text-slate-600">{{ $project->code }} · Gerente: {{ $project->manager?->name ?? '—' }} · Estado: {{ $project->status->label() }}</p>
         <h1 class="text-2xl font-bold">CMI del proyecto · {{ $project->name }}</h1>
+        <nav class="mt-3 flex gap-3" aria-label="Exportar CMI del proyecto">
+            <a class="text-brand-700 underline" href="{{ route('projects.cmi.export', [$project, 'format' => 'pdf'] + $historyFilters) }}">Exportar PDF</a>
+            <a class="text-brand-700 underline" href="{{ route('projects.cmi.export', [$project, 'format' => 'xlsx'] + $historyFilters) }}">Exportar Excel</a>
+        </nav>
     </div>
 
     <section class="card mb-6" aria-labelledby="fase-actual">
@@ -90,4 +98,144 @@
             <p>Sin alertas de salud.</p>
         @endif
     </section>
+
+    @isset($kpis['cmi_signals'])
+        <section class="card mt-6" aria-labelledby="perspectivas-cmi">
+            <h2 id="perspectivas-cmi" class="mb-4 text-lg font-semibold">Indicadores disponibles del CMI</h2>
+            <p class="mb-4 text-sm text-slate-600">Los datos sin meta o umbral configurado se muestran como valor de origen; no se asigna un semáforo por defecto.</p>
+            <div class="grid gap-4 md:grid-cols-2">
+                @foreach ($kpis['cmi_signals'] as $perspective => $indicators)
+                    <article class="min-w-0 rounded border p-4">
+                        <h3 class="font-semibold">{{ str($perspective)->replace('_', ' ')->title() }}</h3>
+                        <dl class="mt-2 space-y-1">
+                            @foreach ($indicators as $name => $value)
+                                @if (str_ends_with($name, '_status'))
+                                    @continue
+                                @endif
+                                @if (str_ends_with($name, '_disponible') || str_ends_with($name, '_motivo_no_disponible') || str_ends_with($name, '_motivo'))
+                                    @continue
+                                @endif
+                                <div class="flex justify-between gap-3 border-b py-1">
+                                    <dt class="min-w-0 flex-1 break-words">{{ str($name)->replace('_', ' ')->title() }}</dt>
+                                    <dd class="min-w-0 max-w-[65%] break-words text-right">
+                                        @if ($name === 'encuestas_sponsor' && is_iterable($value))
+                                            <ul class="text-left">
+                                                @forelse ($value as $survey)
+                                                    <li>{{ $survey['milestone'] }}: {{ $survey['rating'] }}/5 · {{ $survey['recorded_at'] }}
+                                                        @if (($survey['status'] ?? null) !== null)
+                                                            <span class="rounded px-2 py-1 text-xs {{ $survey['status'] === 'verde' ? 'bg-green-100 text-green-900' : ($survey['status'] === 'amarillo' ? 'bg-amber-100 text-amber-900' : 'bg-red-100 text-red-900') }}">{{ ucfirst($survey['status']) }}</span>
+                                                        @else
+                                                            <span class="text-xs text-slate-600">Semáforo no disponible</span>
+                                                        @endif
+                                                    </li>
+                                                @empty
+                                                    <li>Sin encuestas registradas</li>
+                                                @endforelse
+                                            </ul>
+                                        @elseif ($name === 'hitos' && is_iterable($value))
+                                            <ul class="text-left">
+                                                @forelse ($value as $milestone)
+                                                    <li>{{ $milestone['name'] }} ·
+                                                        @switch($milestone['state'])
+                                                            @case('completado_con_evidencia') Completado con evidencia @break
+                                                            @case('cierre_sin_fecha_real') Cierre sin fecha real @break
+                                                            @case('cierre_posterior_al_corte') Cierre posterior al corte @break
+                                                            @case('en_curso') En curso @break
+                                                            @default No iniciado
+                                                        @endswitch
+                                                        · Fecha planificada: {{ $milestone['planned_end_date'] ?: 'Sin fecha' }}
+                                                    </li>
+                                                @empty
+                                                    <li>No hay hitos planificados</li>
+                                                @endforelse
+                                            </ul>
+                                        @elseif (in_array($name, ['porcentaje_hitos_a_tiempo', 'rotacion_porcentaje'], true) && $value === null)
+                                            <span>No disponible</span>
+                                            <span class="block text-xs text-slate-600">{{ $indicators[$name === 'rotacion_porcentaje' ? 'rotacion_motivo_no_disponible' : 'porcentaje_hitos_a_tiempo_motivo'] }}</span>
+                                        @else
+                                        {{ is_countable($value) ? (is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : $value->count()) : ($value ?? 'Sin datos verificables') }}
+                                        @endif
+                                        @if (isset($definitions[$name]) && $definitions[$name]->goal !== null)
+                                            <span class="block text-xs text-slate-600">Meta: {{ $definitions[$name]->goal }}</span>
+                                        @endif
+                                        @if ($name === 'encuestas_sponsor' && isset($definitions['satisfaccion_sponsor']) && $definitions['satisfaccion_sponsor']->goal !== null)
+                                            <span class="block text-xs text-slate-600">Meta satisfacción sponsor: {{ $definitions['satisfaccion_sponsor']->goal }}/5</span>
+                                        @endif
+                                        @php
+                                            $semaphore = $kpis['cmi_signals'][$perspective][$name.'_status'] ?? null;
+                                        @endphp
+                                        @if ($semaphore !== null)
+                                            <span class="ml-2 rounded px-2 py-1 text-xs {{ $semaphore === 'verde' ? 'bg-green-100 text-green-900' : ($semaphore === 'amarillo' ? 'bg-amber-100 text-amber-900' : 'bg-red-100 text-red-900') }}">{{ ucfirst($semaphore) }}</span>
+                                        @elseif (is_numeric($value) || in_array($name, ['porcentaje_hitos_a_tiempo', 'rotacion_porcentaje'], true))
+                                            <span class="ml-2 text-xs text-slate-600">Semáforo no disponible</span>
+                                        @endif
+                                        @php
+                                            $trend = collect($history ?? [])->map(function ($snapshot) use ($perspective, $name) {
+                                                return [
+                                                    'captured_at' => $snapshot->captured_at,
+                                                    'value' => data_get($snapshot->indicators, $perspective.'.'.$name),
+                                                ];
+                                            })->filter(fn ($point) => $point['value'] !== null);
+                                        @endphp
+                                        @if ($trend->isNotEmpty())
+                                            <span class="block text-xs text-slate-600" aria-label="Tendencia de instantáneas disponibles">
+                                                Tendencia: {{ $trend->map(fn ($point) => $point['captured_at']?->format('d/m/Y H:i').': '.(is_array($point['value']) ? json_encode($point['value'], JSON_UNESCAPED_UNICODE) : $point['value']))->implode(' → ') }}
+                                            </span>
+                                        @endif
+                                    </dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </article>
+                @endforeach
+            </div>
+            <div class="mt-4 border-t pt-3" aria-labelledby="historial-cmi">
+                <h3 id="historial-cmi" class="font-semibold">Instantáneas disponibles (más recientes primero)</h3>
+                <form method="get" action="{{ route('projects.cmi.full', $project) }}" class="my-3 flex flex-wrap items-end gap-3">
+                    <label>Desde <input type="date" name="from" value="{{ $historyFilters['from'] ?? '' }}"></label>
+                    <label>Hasta <input type="date" name="to" value="{{ $historyFilters['to'] ?? '' }}"></label>
+                    <button class="btn-primary">Filtrar historial</button>
+                    @if (($historyFilters['from'] ?? null) || ($historyFilters['to'] ?? null))
+                        <a href="{{ route('projects.cmi.full', $project) }}" class="underline">Quitar filtros</a>
+                    @endif
+                </form>
+                @forelse ($history ?? [] as $snapshot)
+                    <details class="py-1">
+                        <summary>{{ $snapshot->captured_at?->format('d/m/Y H:i') }} · {{ $snapshot->source }}</summary>
+                        <pre class="overflow-x-auto whitespace-pre-wrap text-xs">{{ json_encode($snapshot->indicators, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) }}</pre>
+                    </details>
+                @empty
+                    <p class="text-slate-600">Aún no hay instantáneas históricas.</p>
+                @endforelse
+            </div>
+            @isset($milestones, $members)
+                @can('manage', $project)
+                <div class="mt-4 grid gap-4 border-t pt-4 md:grid-cols-3">
+                    <form method="post" action="{{ route('projects.cmi.surveys.store', $project) }}" class="space-y-2">@csrf
+                        <h3 class="font-semibold">Registrar satisfacción del sponsor</h3>
+                        <label class="block">Hito <select name="activity_id" required>@foreach ($milestones as $milestone)<option value="{{ $milestone->getKey() }}">{{ $milestone->name }}</option>@endforeach</select></label>
+                        <label class="block">Sponsor <input name="sponsor_name" required maxlength="160"></label>
+                        <label class="block">Calificación (1–5) <input type="number" name="rating" min="1" max="5" required></label>
+                        <label class="block">Comentario <input name="comment" maxlength="2000"></label>
+                        <button class="btn-primary">Guardar encuesta</button>
+                    </form>
+                    <form method="post" action="{{ route('projects.cmi.trainings.store', $project) }}" class="space-y-2">@csrf
+                        <h3 class="font-semibold">Registrar capacitación</h3>
+                        <label class="block">Miembro <select name="team_member_id" required>@foreach ($members as $member)<option value="{{ $member->getKey() }}">{{ $member->name }}</option>@endforeach</select></label>
+                        <label class="block">Capacitación <input name="description" required maxlength="500"></label>
+                        <label class="block">Horas <input type="number" name="hours" min="0.01" step="0.01" required></label>
+                        <button class="btn-primary">Guardar capacitación</button>
+                    </form>
+                    <form method="post" action="{{ route('projects.cmi.departures.store', $project) }}" class="space-y-2">@csrf
+                        <h3 class="font-semibold">Registrar baja de equipo</h3>
+                        <label class="block">Miembro <select name="team_member_id" required>@foreach ($members as $member)<option value="{{ $member->getKey() }}">{{ $member->name }}</option>@endforeach</select></label>
+                        <label class="block">Fecha efectiva <input type="date" name="effective_at" required></label>
+                        <label class="block">Motivo <input name="reason" maxlength="1000"></label>
+                        <button class="btn-primary">Guardar baja</button>
+                    </form>
+                </div>
+                @endcan
+            @endisset
+        </section>
+    @endisset
 @endsection

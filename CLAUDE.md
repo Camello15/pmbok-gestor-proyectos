@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Proyecto académico (UTPL): aplicación Laravel 12 + MongoDB para gestionar proyectos de software según el PMBOK 7. Se construye con **Spec-Driven Development (GitHub Spec Kit)**: roadmap en `plan.md`, constitución en `.specify/memory/constitution.md`, una carpeta por spec en `specs/NNN-nombre/`.
 
-- Implementadas: 001 (base y CI), 002 (usuarios, roles y auditoría), 003 (portafolio y motor de fases), 011 (Prometheus y Grafana).
-- Pendientes, con `spec.md` ya aclarado: 004, 006, 007 y 009 (Cristina Feijo); 005, 008, 010 y 012 (Bryan Villa). Ver `docs/REPARTO.md`.
+- Integradas: Specs 001–012. Specs 008 y 010 están funcionalmente cerradas.
+- Pendientes de cierre/verificación: Spec 005 (T021/T022) y Spec 012 (T005/T012; revisión móvil y teclado parcial, herramientas de desarrollo ausentes); consulta `specs/*/tasks.md` y `docs/REPARTO.md`.
 
 ## Comandos
 ```bash

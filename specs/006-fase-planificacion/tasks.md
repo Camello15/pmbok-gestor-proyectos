@@ -14,7 +14,7 @@
 - [x] **T009** Agregar UI y endpoints de presupuesto por partidas y aprobación de línea base en planificacion.blade.php.
 
 ## Entrega 3 (PR 3): Equipo/RACI, Riesgos, Comunicaciones y Calidad
-- [ ] **T010** [TDD] Crear tests/Feature/Planificacion/TeamRiskQualityTest.php cubriendo: team_members con costo/hora, validación de exactamente una A por fila en RACI (matriz_raci), los 25 casos de probability * impact en riesgos (SC-001, registro_riesgos), plan de comunicaciones vinculado a interesados (plan_comunicaciones) y criterios de calidad (criterios_calidad).
-- [ ] **T011** Crear modelos TeamMember, RaciAssignment, Risk, CommunicationItem y QualityCriterion.
-- [ ] **T012** Implementar lógica y auditoría en PlanningService, controladores y secciones finales de resources/views/phases/planificacion.blade.php.
-- [ ] **T013** Verificar cobertura >= 80 %, Pint, Larastan, marcar tasks.md y fusionar PR final.
+- [x] **T010** [TDD] Crear tests/Feature/Planificacion/TeamRiskQualityTest.php cubriendo: team_members con costo/hora, validación de exactamente una A por fila en RACI (matriz_raci), los 25 casos de probability * impact en riesgos (SC-001, registro_riesgos), plan de comunicaciones vinculado a interesados (plan_comunicaciones) y criterios de calidad (criterios_calidad).
+- [x] **T011** Crear modelos TeamMember, RaciAssignment, Risk, CommunicationItem y QualityCriterion.
+- [x] **T012** Implementar lógica y auditoría en PlanningService, controladores y secciones finales de resources/views/phases/planificacion.blade.php.
+- [x] **T013** Verificar cobertura >= 80 %, Pint, Larastan, marcar tasks.md y fusionar PR final.

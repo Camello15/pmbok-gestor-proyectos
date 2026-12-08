@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Phase;
-use App\Models\Project;
 use App\Models\User;
 use App\Services\ScorecardService;
 use Illuminate\Http\Request;
@@ -27,16 +26,10 @@ class DashboardController extends Controller
             Phase::cases(),
         );
 
-        // El gerente necesita el detalle de sus proyectos; la consulta conserva
-        // el aislamiento de Project::visibleTo() también en esta lista.
+        // La lista proviene del mismo resumen limitado por Project::visibleTo().
         $projects = $user->isSuperadmin()
             ? collect()
-            : Project::visibleTo($user)->with('manager')->orderBy('name')->get()->map(
-                fn (Project $project): array => [
-                    'project' => $project,
-                    'health' => $scorecards->health($project),
-                ],
-            );
+            : collect($portfolio['cmi_projects']);
 
         return view('dashboard', [
             'user' => $user,

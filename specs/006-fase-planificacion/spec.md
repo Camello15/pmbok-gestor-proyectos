@@ -1,7 +1,7 @@
 # Especificación: Fase de Planificación y líneas base
 
 **Rama:** `006-fase-planificacion` · **Responsable:** Cristina Feijo · **Iteración:** 2 · **Depende de:** 004
-**Estado:** ✅ Especificada y aclarada → **siguiente paso: `/speckit.plan`**
+**Estado:** ✅ Implementada (entregas 1, 2 y 3)
 **Dominios PMBOK 7:** Planificación · Equipo · Incertidumbre
 **Entrada:** "En la fase de Planificación el gerente debe elegir el enfoque de desarrollo (predictivo, ágil o híbrido)…" (plan.md §4, spec 006)
 

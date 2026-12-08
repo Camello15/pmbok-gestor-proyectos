@@ -151,6 +151,7 @@ class ScorecardDashboardTest extends TestCase
             ->assertSee('Proyectos por estado')
             ->assertSee('Proyectos por fase')
             ->assertSee('Proyectos por gerente')
+            ->assertSee('CMI del portafolio · señales disponibles por proyecto')
             ->assertSee('Proyectos con alertas')
             ->assertSee('Aprobaciones pendientes')
             ->assertSeeInOrder(['Activo', '3', 'Suspendido', '1', 'Cerrado', '1'])

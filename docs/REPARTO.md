@@ -10,20 +10,24 @@ Equipo de 3 integrantes. El reparto es **por capas**: cada persona tiene 4 specs
 
 ## Estado
 
+Actualizado el 8 de diciembre de 2026. Estado contrastado con las tareas de cada Spec en la copia integrada.
+
+Actualizado el 8 de diciembre de 2026. Estado contrastado con las tareas de cada Spec en la copia integrada.
+
 | Spec | Responsable | Estado | Siguiente paso |
 |---|---|---|---|
 | 001 Base técnica y CI | Camilo | ✅ Spec, plan, tareas e implementación | Configurar los secretos de SonarQube (ver `specs/001-base-y-ci/quickstart.md`) |
 | 002 Usuarios, roles y auditoría | Camilo | ✅ Spec, plan, tareas e implementación | — |
 | 003 Portafolio y motor de fases | Camilo | ✅ Spec, plan, tareas e implementación | — |
 | 011 Observabilidad | Camilo | ✅ Spec, plan, tareas e implementación | — |
-| 004 Fase de Inicio | Cristina | 📝 `spec.md` especificado y aclarado | `/speckit.plan` |
-| 006 Planificación | Cristina | 📝 `spec.md` especificado y aclarado | `/speckit.plan` (después de 004) |
-| 007 Ejecución | Cristina | 📝 `spec.md` especificado y aclarado | `/speckit.plan` (después de 006) |
-| 009 Cierre | Cristina | 📝 `spec.md` especificado y aclarado | `/speckit.plan` (después de 008) |
-| 005 CMI básico | Bryan | 📝 `spec.md` especificado y aclarado | `/speckit.plan` (puede empezar ya) |
-| 008 Seguimiento y control | Bryan | 📝 `spec.md` especificado y aclarado | `/speckit.plan` (el motor de EVM puede empezar ya con datos de prueba) |
-| 010 CMI completo | Bryan | 📝 `spec.md` especificado y aclarado | `/speckit.plan` (después de 005 y 008) |
-| 012 UX, accesibilidad y entrega | Bryan | 📝 `spec.md` especificado y aclarado | Al final |
+| 004 Fase de Inicio | Cristina | ✅ Implementada e integrada | — |
+| 006 Planificación | Cristina | ✅ Implementada e integrada | — |
+| 007 Ejecución | Cristina | ✅ Implementada e integrada | — |
+| 009 Cierre | Cristina | ✅ Implementada e integrada | — |
+| 005 CMI básico | Bryan | ✅ Implementada | T021/T022 pendientes (método SC-002 y Quality Gate aplicable) |
+| 008 Seguimiento y control | Bryan | ✅ Implementada y cerrada funcionalmente | — |
+| 010 CMI completo | Bryan | ✅ Implementada y cerrada funcionalmente | — |
+| 012 UX, accesibilidad y entrega | Bryan | 🟡 10/12 completas, 2 parciales (91,67 %) | T005/T012 parciales |
 
 ## Orden sugerido para que nadie se bloquee
 
