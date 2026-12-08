@@ -7,7 +7,24 @@ Aplicación web (Laravel 12 + MongoDB) para gestionar el portafolio de proyectos
 - Reparto y estado del trabajo: [`docs/REPARTO.md`](docs/REPARTO.md) · Cómo continuar una spec: [`docs/GUIA-CONTINUACION.md`](docs/GUIA-CONTINUACION.md)
 - Arquitectura y ADRs: [`docs/arquitectura.md`](docs/arquitectura.md) · Lecciones aprendidas: [`docs/lecciones-aprendidas.md`](docs/lecciones-aprendidas.md)
 
-## Instalación con Docker (recomendado)
+## Inicio rápido (revisión del proyecto)
+Solo hace falta [Docker](https://docs.docker.com/get-docker/) con Docker Compose. No hay que instalar PHP, Composer, Node ni MongoDB, ni crear un `.env`: el contenedor genera la clave de la aplicación y carga los datos de demostración al arrancar.
+
+```bash
+git clone https://github.com/Camello15/pmbok-gestor-proyectos.git
+cd pmbok-gestor-proyectos
+docker compose up -d --build
+```
+
+La primera vez tarda unos minutos en construir la imagen. Después:
+
+1. Abre http://localhost:8000 e inicia sesión como `pmo@demo.test` con la contraseña `password` para ver el portafolio completo.
+2. Entra como `ana@demo.test`, `luis@demo.test` o `maria@demo.test` para ver la vista de un gerente (tabla de usuarios más abajo).
+3. Grafana muestra el monitoreo en http://localhost:3000/d/gestor-pmbok (usuario `admin`, contraseña `admin`).
+
+Para apagar todo: `docker compose down`. Para empezar de cero con los datos de demostración: `docker compose down -v && docker compose up -d`.
+
+## Instalación con Docker (detalle)
 ```bash
 docker compose up -d --build
 ```
