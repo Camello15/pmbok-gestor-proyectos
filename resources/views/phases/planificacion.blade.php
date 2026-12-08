@@ -546,3 +546,410 @@
         </div>
     @endif
 </section>
+@php
+    $teamMembers = \App\Models\TeamMember::where('project_id', $projectId)->get();
+    $raciRows = \App\Models\RaciAssignment::where('project_id', $projectId)->get();
+    $risks = \App\Models\Risk::where('project_id', $projectId)->get()->sortByDesc('severity')->values();
+    $stakeholders = \App\Models\Stakeholder::where('project_id', $projectId)->orderBy('name')->get();
+    $stakeholderMap = $stakeholders->keyBy(fn ($s) => (string) $s->getKey());
+    $communications = \App\Models\CommunicationItem::where('project_id', $projectId)->get();
+    $qualityCriteria = \App\Models\QualityCriterion::where('project_id', $projectId)->get();
+    $levelBadge = ['baja' => 'bg-green-100 text-green-900', 'media' => 'bg-amber-100 text-amber-950', 'alta' => 'bg-red-100 text-red-900'];
+@endphp
+
+<p class="mb-4 rounded border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
+    Las secciones 6 a 9 no forman parte de las líneas base: puedes seguir editándolas después de aprobarlas.
+</p>
+
+<section class="card mb-6" aria-labelledby="raci-titulo">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+            <h2 id="raci-titulo" class="text-lg font-semibold">6. Equipo y matriz RACI</h2>
+            <p class="text-sm text-slate-600">Dominio PMBOK: Equipo · R = responsable, A = aprobador (uno por fila), C = consultado, I = informado</p>
+        </div>
+        <span class="badge {{ $raciRows->isNotEmpty() ? 'bg-green-100 text-green-900' : 'bg-slate-100 text-slate-800' }}">{{ $raciRows->count() }} fila(s)</span>
+    </div>
+
+    @error('raci')
+        <div role="alert" class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-900">{{ $message }}</div>
+    @enderror
+
+    <h3 class="mb-2 font-semibold">Miembros del equipo</h3>
+    @if ($teamMembers->isEmpty())
+        <p class="mb-4 text-slate-700">Aún no hay miembros. No son usuarios del sistema: solo nombre, rol y tarifa por hora (se usa para el costo real en Ejecución).</p>
+    @else
+        <ul class="mb-4 flex flex-wrap gap-2 text-sm">
+            @foreach ($teamMembers as $member)
+                <li class="rounded bg-slate-100 px-3 py-1">{{ $member->name }} · {{ $member->role }} · USD {{ number_format($member->hourly_rate, 2) }}/h</li>
+            @endforeach
+        </ul>
+    @endif
+
+    @if ($canManage)
+        <form method="POST" action="{{ route('projects.execution.team-members.store', $project) }}" class="mb-6 grid grid-cols-1 items-end gap-4 rounded border border-slate-200 bg-slate-50/60 p-4 md:grid-cols-4">
+            @csrf
+            <div>
+                <label for="f-team-name" class="form-label">Nombre <span aria-hidden="true" class="text-red-700">*</span></label>
+                <input id="f-team-name" name="name" class="form-input" required maxlength="150">
+            </div>
+            <div>
+                <label for="f-team-role" class="form-label">Rol <span aria-hidden="true" class="text-red-700">*</span></label>
+                <input id="f-team-role" name="role" class="form-input" required maxlength="120">
+            </div>
+            <div>
+                <label for="f-team-rate" class="form-label">Tarifa por hora (USD) <span aria-hidden="true" class="text-red-700">*</span></label>
+                <input id="f-team-rate" name="hourly_rate" type="number" step="0.01" min="0.01" class="form-input" required>
+            </div>
+            <button type="submit" class="btn-primary">Agregar miembro</button>
+        </form>
+    @endif
+
+    @if ($canManage && $teamMembers->isNotEmpty())
+        <form method="POST" action="{{ route('projects.planning.raci.store', $project) }}" class="mb-6 space-y-4 rounded border border-slate-200 bg-slate-50/60 p-4">
+            @csrf
+            <h3 class="font-semibold">Agregar fila a la matriz RACI</h3>
+            <div>
+                <label for="f-raci-item" class="form-label">Entregable o actividad <span aria-hidden="true" class="text-red-700">*</span></label>
+                <input id="f-raci-item" name="item_label" class="form-input" required maxlength="200" list="raci-sugerencias" value="{{ old('item_label') }}">
+                <datalist id="raci-sugerencias">
+                    @foreach ($activities as $act)<option value="{{ $act->name }}"></option>@endforeach
+                    @foreach ($wbsItems as $wbs)<option value="EDT {{ $wbs->code }} · {{ $wbs->name }}"></option>@endforeach
+                </datalist>
+            </div>
+            <fieldset class="grid grid-cols-1 gap-3 md:grid-cols-4">
+                <legend class="form-label">Letra de cada miembro</legend>
+                @foreach ($teamMembers as $member)
+                    <div>
+                        <label for="f-raci-{{ $member->getKey() }}" class="text-sm">{{ $member->name }}</label>
+                        <select id="f-raci-{{ $member->getKey() }}" name="assignments[{{ $member->getKey() }}]" class="form-input">
+                            <option value="">—</option>
+                            @foreach (\App\Models\RaciAssignment::ROLES as $letter => $roleLabel)
+                                <option value="{{ $letter }}" @selected(old('assignments.'.$member->getKey()) === $letter)>{{ $letter }} · {{ $roleLabel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endforeach
+            </fieldset>
+            <button type="submit" class="btn-primary">Agregar fila</button>
+        </form>
+    @endif
+
+    @if ($raciRows->isNotEmpty())
+        <div class="overflow-x-auto">
+            <table class="table-base">
+                <caption class="sr-only">Matriz RACI</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Entregable o actividad</th>
+                        @foreach ($teamMembers as $member)<th scope="col">{{ $member->name }}</th>@endforeach
+                        @if ($canManage)<th scope="col">Acciones</th>@endif
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($raciRows as $row)
+                        <tr>
+                            <th scope="row" class="text-left font-normal">{{ $row->item_label }}</th>
+                            @foreach ($teamMembers as $member)
+                                <td class="text-center font-mono font-semibold">{{ $row->assignments[(string) $member->getKey()] ?? '—' }}</td>
+                            @endforeach
+                            @if ($canManage)
+                                <td>
+                                    <form method="POST" action="{{ route('projects.planning.raci.destroy', [$project, $row]) }}" data-confirm="¿Eliminar esta fila de la matriz RACI?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-danger">Eliminar</button>
+                                    </form>
+                                </td>
+                            @endif
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</section>
+
+<section class="card mb-6" aria-labelledby="riesgos-titulo">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+            <h2 id="riesgos-titulo" class="text-lg font-semibold">7. Registro de riesgos</h2>
+            <p class="text-sm text-slate-600">Dominio PMBOK: Incertidumbre · severidad = probabilidad × impacto (baja 1-6, media 8-12, alta 15-25)</p>
+        </div>
+        <span class="badge {{ $risks->isNotEmpty() ? 'bg-green-100 text-green-900' : 'bg-slate-100 text-slate-800' }}">{{ $risks->count() }} riesgo(s)</span>
+    </div>
+
+    @error('risk')
+        <div role="alert" class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-900">{{ $message }}</div>
+    @enderror
+
+    @if ($canManage)
+        <form method="POST" action="{{ route('projects.planning.risks.store', $project) }}" class="mb-6 space-y-4 rounded border border-slate-200 bg-slate-50/60 p-4">
+            @csrf
+            <h3 class="font-semibold">Registrar riesgo</h3>
+            <div>
+                <label for="f-risk-desc" class="form-label">Descripción del riesgo <span aria-hidden="true" class="text-red-700">*</span></label>
+                <textarea id="f-risk-desc" name="description" rows="2" class="form-input" required maxlength="1000"></textarea>
+            </div>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
+                <div>
+                    <label for="f-risk-cat" class="form-label">Categoría <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <select id="f-risk-cat" name="category" class="form-input" required>
+                        @foreach (\App\Models\Risk::CATEGORIES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="f-risk-prob" class="form-label">Probabilidad (1-5) <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <input id="f-risk-prob" name="probability" type="number" min="1" max="5" class="form-input" required>
+                </div>
+                <div>
+                    <label for="f-risk-imp" class="form-label">Impacto (1-5) <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <input id="f-risk-imp" name="impact" type="number" min="1" max="5" class="form-input" required>
+                </div>
+                <div>
+                    <label for="f-risk-strat" class="form-label">Estrategia de respuesta <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <select id="f-risk-strat" name="response_strategy" class="form-input" required>
+                        @foreach (\App\Models\Risk::STRATEGIES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div>
+                    <label for="f-risk-plan" class="form-label">Plan de respuesta</label>
+                    <input id="f-risk-plan" name="response_plan" class="form-input" maxlength="1000">
+                </div>
+                <div>
+                    <label for="f-risk-owner" class="form-label">Responsable <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <input id="f-risk-owner" name="owner" class="form-input" required maxlength="150">
+                </div>
+                <div>
+                    <label for="f-risk-trigger" class="form-label">Disparador</label>
+                    <input id="f-risk-trigger" name="trigger" class="form-input" maxlength="500">
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Registrar riesgo</button>
+        </form>
+    @endif
+
+    @if ($risks->isEmpty())
+        <p class="text-slate-700">Aún no hay riesgos registrados.</p>
+    @else
+        <div class="overflow-x-auto">
+            <table class="table-base">
+                <thead>
+                    <tr>
+                        <th scope="col">Riesgo</th>
+                        <th scope="col">Categoría</th>
+                        <th scope="col">P × I</th>
+                        <th scope="col">Severidad</th>
+                        <th scope="col">Respuesta</th>
+                        <th scope="col">Responsable</th>
+                        @if ($canManage)<th scope="col">Acciones</th>@endif
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($risks as $risk)
+                        <tr>
+                            <td>{{ $risk->description }}@if ($risk->trigger)<br><span class="text-xs text-slate-600">Disparador: {{ $risk->trigger }}</span>@endif</td>
+                            <td>{{ \App\Models\Risk::CATEGORIES[$risk->category] ?? $risk->category }}</td>
+                            <td class="font-mono">{{ $risk->probability }} × {{ $risk->impact }}</td>
+                            <td><span class="badge {{ $levelBadge[$risk->severity_level] ?? '' }}">{{ $risk->severity }} · {{ $risk->levelLabel() }}</span></td>
+                            <td>{{ \App\Models\Risk::STRATEGIES[$risk->response_strategy] ?? $risk->response_strategy }}@if ($risk->response_plan)<br><span class="text-xs text-slate-600">{{ $risk->response_plan }}</span>@endif</td>
+                            <td>{{ $risk->owner }}</td>
+                            @if ($canManage)
+                                <td class="space-y-2">
+                                    <details>
+                                        <summary class="cursor-pointer text-sm text-blue-800 underline">Reevaluar</summary>
+                                        <form method="POST" action="{{ route('projects.planning.risks.update', [$project, $risk]) }}" class="mt-2 space-y-2">
+                                            @csrf
+                                            @method('PATCH')
+                                            <label class="block text-xs">Probabilidad <input name="probability" type="number" min="1" max="5" value="{{ $risk->probability }}" class="form-input" required></label>
+                                            <label class="block text-xs">Impacto <input name="impact" type="number" min="1" max="5" value="{{ $risk->impact }}" class="form-input" required></label>
+                                            <label class="block text-xs">Estrategia
+                                                <select name="response_strategy" class="form-input">
+                                                    @foreach (\App\Models\Risk::STRATEGIES as $k => $v)<option value="{{ $k }}" @selected($risk->response_strategy === $k)>{{ $v }}</option>@endforeach
+                                                </select>
+                                            </label>
+                                            <input type="hidden" name="owner" value="{{ $risk->owner }}">
+                                            <input type="hidden" name="response_plan" value="{{ $risk->response_plan }}">
+                                            <input type="hidden" name="trigger" value="{{ $risk->trigger }}">
+                                            <button type="submit" class="btn-secondary">Guardar</button>
+                                        </form>
+                                    </details>
+                                    <form method="POST" action="{{ route('projects.planning.risks.destroy', [$project, $risk]) }}" data-confirm="¿Eliminar este riesgo?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-danger">Eliminar</button>
+                                    </form>
+                                </td>
+                            @endif
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</section>
+
+<section class="card mb-6" aria-labelledby="comunicaciones-titulo">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+            <h2 id="comunicaciones-titulo" class="text-lg font-semibold">8. Plan de comunicaciones</h2>
+            <p class="text-sm text-slate-600">Dominio PMBOK: Interesados · qué información recibe cada interesado del registro de Inicio</p>
+        </div>
+        <span class="badge {{ $communications->isNotEmpty() ? 'bg-green-100 text-green-900' : 'bg-slate-100 text-slate-800' }}">{{ $communications->count() }} línea(s)</span>
+    </div>
+
+    @error('communication')
+        <div role="alert" class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-900">{{ $message }}</div>
+    @enderror
+
+    @if ($canManage && $stakeholders->isEmpty())
+        <p class="mb-4 text-slate-700">No hay interesados registrados en la fase de Inicio.</p>
+    @elseif ($canManage)
+        <form method="POST" action="{{ route('projects.planning.communications.store', $project) }}" class="mb-6 space-y-4 rounded border border-slate-200 bg-slate-50/60 p-4">
+            @csrf
+            <h3 class="font-semibold">Agregar línea al plan</h3>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div>
+                    <label for="f-com-stk" class="form-label">Interesado <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <select id="f-com-stk" name="stakeholder_id" class="form-input" required>
+                        @foreach ($stakeholders as $stk)<option value="{{ $stk->getKey() }}">{{ $stk->name }} ({{ $stk->role_or_organization }})</option>@endforeach
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label for="f-com-info" class="form-label">Información que recibe <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <input id="f-com-info" name="information" class="form-input" required maxlength="500">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div>
+                    <label for="f-com-freq" class="form-label">Frecuencia <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <select id="f-com-freq" name="frequency" class="form-input" required>
+                        @foreach (\App\Models\CommunicationItem::FREQUENCIES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="f-com-channel" class="form-label">Canal <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <input id="f-com-channel" name="channel" class="form-input" required maxlength="120" placeholder="Correo, reunión, tablero…">
+                </div>
+                <div>
+                    <label for="f-com-resp" class="form-label">Responsable <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <input id="f-com-resp" name="responsible" class="form-input" required maxlength="150">
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Agregar al plan</button>
+        </form>
+    @endif
+
+    @if ($communications->isNotEmpty())
+        <div class="overflow-x-auto">
+            <table class="table-base">
+                <thead>
+                    <tr>
+                        <th scope="col">Interesado</th>
+                        <th scope="col">Información</th>
+                        <th scope="col">Frecuencia</th>
+                        <th scope="col">Canal</th>
+                        <th scope="col">Responsable</th>
+                        @if ($canManage)<th scope="col">Acciones</th>@endif
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($communications as $com)
+                        <tr>
+                            <td>{{ $stakeholderMap->get($com->stakeholder_id)?->name ?? '—' }}</td>
+                            <td>{{ $com->information }}</td>
+                            <td>{{ \App\Models\CommunicationItem::FREQUENCIES[$com->frequency] ?? $com->frequency }}</td>
+                            <td>{{ $com->channel }}</td>
+                            <td>{{ $com->responsible }}</td>
+                            @if ($canManage)
+                                <td>
+                                    <form method="POST" action="{{ route('projects.planning.communications.destroy', [$project, $com]) }}" data-confirm="¿Eliminar esta línea del plan?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-danger">Eliminar</button>
+                                    </form>
+                                </td>
+                            @endif
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</section>
+
+<section class="card mb-6" aria-labelledby="calidad-titulo">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+            <h2 id="calidad-titulo" class="text-lg font-semibold">9. Criterios de calidad y aceptación</h2>
+            <p class="text-sm text-slate-600">Dominio PMBOK: Entrega · cómo se verificará cada entregable antes de presentarlo al cliente</p>
+        </div>
+        <span class="badge {{ $qualityCriteria->isNotEmpty() ? 'bg-green-100 text-green-900' : 'bg-slate-100 text-slate-800' }}">{{ $qualityCriteria->count() }} criterio(s)</span>
+    </div>
+
+    @error('quality')
+        <div role="alert" class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-900">{{ $message }}</div>
+    @enderror
+
+    @if ($canManage)
+        <form method="POST" action="{{ route('projects.planning.quality.store', $project) }}" class="mb-6 space-y-4 rounded border border-slate-200 bg-slate-50/60 p-4">
+            @csrf
+            <h3 class="font-semibold">Agregar criterio</h3>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                    <label for="f-q-deliv" class="form-label">Entregable <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <input id="f-q-deliv" name="deliverable_name" class="form-input" required maxlength="200" list="raci-sugerencias">
+                </div>
+                <div>
+                    <label for="f-q-method" class="form-label">Método de verificación</label>
+                    <input id="f-q-method" name="verification_method" class="form-input" maxlength="500" placeholder="Pruebas automatizadas, revisión, demo…">
+                </div>
+                <div>
+                    <label for="f-q-standard" class="form-label">Estándar de calidad <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <textarea id="f-q-standard" name="quality_standard" rows="2" class="form-input" required maxlength="1000"></textarea>
+                </div>
+                <div>
+                    <label for="f-q-accept" class="form-label">Criterios de aceptación <span aria-hidden="true" class="text-red-700">*</span></label>
+                    <textarea id="f-q-accept" name="acceptance_criteria" rows="2" class="form-input" required maxlength="1000"></textarea>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Agregar criterio</button>
+        </form>
+    @endif
+
+    @if ($qualityCriteria->isNotEmpty())
+        <div class="overflow-x-auto">
+            <table class="table-base">
+                <thead>
+                    <tr>
+                        <th scope="col">Entregable</th>
+                        <th scope="col">Estándar de calidad</th>
+                        <th scope="col">Criterios de aceptación</th>
+                        <th scope="col">Verificación</th>
+                        @if ($canManage)<th scope="col">Acciones</th>@endif
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($qualityCriteria as $qc)
+                        <tr>
+                            <td class="font-semibold">{{ $qc->deliverable_name }}</td>
+                            <td>{{ $qc->quality_standard }}</td>
+                            <td>{{ $qc->acceptance_criteria }}</td>
+                            <td>{{ $qc->verification_method ?? '—' }}</td>
+                            @if ($canManage)
+                                <td>
+                                    <form method="POST" action="{{ route('projects.planning.quality.destroy', [$project, $qc]) }}" data-confirm="¿Eliminar este criterio?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-danger">Eliminar</button>
+                                    </form>
+                                </td>
+                            @endif
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</section>

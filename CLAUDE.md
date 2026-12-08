@@ -6,8 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Proyecto académico (UTPL): aplicación Laravel 12 + MongoDB para gestionar proyectos de software según el PMBOK 7. Se construye con **Spec-Driven Development (GitHub Spec Kit)**: roadmap en `plan.md`, constitución en `.specify/memory/constitution.md`, una carpeta por spec en `specs/NNN-nombre/`.
 
-- Implementadas: 001 (base y CI), 002 (usuarios, roles y auditoría), 003 (portafolio y motor de fases), 011 (Prometheus y Grafana).
-- Pendientes, con `spec.md` ya aclarado: 004, 006, 007 y 009 (Cristina Feijo); 005, 008, 010 y 012 (Bryan Villa). Ver `docs/REPARTO.md`.
+- Implementadas: 001, 002, 003 y 011 (Camilo Velepucha); 004, 006, 007 y 009 (Cristina Feijo); 005 (Bryan Villa).
+- Pendientes, con `spec.md` ya aclarado: 008, 010 y 012 (Bryan Villa). Estado al día en `docs/REPARTO.md`.
+- `database/seeders/DemoSeeder.php` crea los datos de demostración con los servicios de cada fase; si cambia un servicio de fase, revisa el seeder y `DemoSeederTest`.
 
 ## Comandos
 ```bash
@@ -25,6 +26,7 @@ Los tests usan la base de datos `pmbok_test`; `Tests\TestCase` la vacía y carga
 - `App\Services\PhaseService` es el motor de fases; las specs de fase completan entregables con `completeDeliverable($project, 'clave', $user)`. Contrato: `specs/003-portafolio-fases/contracts/phase-service.md`.
 - Aislamiento: `ProjectPolicy` (`view`, `manage`, `requestAdvance`, `decideAdvance`) y `Project::visibleTo($user)`.
 - En `projects` se embeben los entregables, las transiciones y el historial de fases (fechas como cadenas ISO). Los artefactos de cada fase van en colecciones propias con `project_id`.
+- Las rutas de escritura de cada fase llevan el middleware `phase:<fase>` (`EnsureProjectPhase`): solo se aceptan mientras el proyecto está en esa fase. Una ruta nueva de fase debe ir dentro de su grupo en `routes/web.php`.
 - Cada fase añade su vista en `resources/views/phases/{fase}.blade.php` (incluida desde `projects/show`).
 - Métricas: middleware global `RecordPrometheusMetrics` → `/metrics`.
 
