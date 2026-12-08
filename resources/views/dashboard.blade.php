@@ -86,7 +86,7 @@
         <dl class="mb-4 grid gap-3 sm:grid-cols-2">
             <div class="rounded border p-3">
                 <dt class="text-sm text-slate-600">BAC total disponible en snapshots EVM</dt>
-                <dd class="font-semibold">{{ $financialTotals['bac'] ?? 'Sin datos verificables' }} · {{ $financialTotals['bac_projects'] }}/{{ $financialTotals['portfolio_projects'] }} proyectos con fuente</dd>
+                <dd class="font-semibold">{{ \App\Support\KpiFormat::value($financialTotals['bac'] ?? null) }} · {{ $financialTotals['bac_projects'] }}/{{ $financialTotals['portfolio_projects'] }} proyectos con fuente</dd>
             </div>
             <div class="rounded border p-3">
                 <dt class="text-sm text-slate-600">AC total disponible en snapshots EVM</dt>
@@ -116,11 +116,11 @@
                         <tr class="border-b">
                             <td class="px-2 py-2"><a class="text-brand-700 underline" href="{{ route('projects.cmi.full', $item['project']) }}">{{ $item['project']->code }} · {{ $item['project']->name }}</a></td>
                             <td class="px-2 py-2">{{ $item['project']->current_phase->label() }}</td>
-                            <td class="px-2 py-2">{{ $signals['financiera']['cpi'] ?? '—' }}</td>
-                            <td class="px-2 py-2">{{ $signals['procesos_internos']['spi'] ?? '—' }}</td>
-                            <td class="px-2 py-2">{{ $signals['financiera']['eac'] ?? '—' }}</td>
-                            <td class="px-2 py-2">{{ $signals['financiera']['bac'] ?? '—' }}</td>
-                            <td class="px-2 py-2">{{ $signals['financiera']['vac'] ?? '—' }}</td>
+                            <td class="px-2 py-2">{{ \App\Support\KpiFormat::value($signals['financiera']['cpi'] ?? null, '—') }}</td>
+                            <td class="px-2 py-2">{{ \App\Support\KpiFormat::value($signals['procesos_internos']['spi'] ?? null, '—') }}</td>
+                            <td class="px-2 py-2">{{ \App\Support\KpiFormat::value($signals['financiera']['eac'] ?? null, '—') }}</td>
+                            <td class="px-2 py-2">{{ \App\Support\KpiFormat::value($signals['financiera']['bac'] ?? null, '—') }}</td>
+                            <td class="px-2 py-2">{{ \App\Support\KpiFormat::value($signals['financiera']['vac'] ?? null, '—') }}</td>
                             <td class="px-2 py-2">{{ $signals['clientes_interesados']['incidentes_abiertos_cliente'] }}</td>
                             <td class="px-2 py-2">{{ $signals['procesos_internos']['riesgos_altos_abiertos'] }}</td>
                             <td class="px-2 py-2">{{ $signals['aprendizaje_crecimiento']['lecciones_registradas'] }}</td>

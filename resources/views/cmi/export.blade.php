@@ -16,7 +16,7 @@
         <thead><tr><th>Sección</th><th>Indicador</th><th>Valor</th><th>Semáforo</th></tr></thead>
         <tbody>
             @foreach ($rows as $row)
-                <tr>@foreach ($row as $cell)<td>{{ $cell }}</td>@endforeach</tr>
+                <tr>@foreach ($row as $cell)<td>{{ \App\Support\KpiFormat::value($cell, '') }}</td>@endforeach</tr>
             @endforeach
         </tbody>
     </table>

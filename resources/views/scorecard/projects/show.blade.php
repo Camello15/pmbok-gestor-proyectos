@@ -153,7 +153,7 @@
                                             <span>No disponible</span>
                                             <span class="block text-xs text-slate-600">{{ $indicators[$name === 'rotacion_porcentaje' ? 'rotacion_motivo_no_disponible' : 'porcentaje_hitos_a_tiempo_motivo'] }}</span>
                                         @else
-                                        {{ is_countable($value) ? (is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : $value->count()) : ($value ?? 'Sin datos verificables') }}
+                                        {{ ($value instanceof \Countable && ! is_array($value)) ? $value->count() : \App\Support\KpiFormat::value($value) }}
                                         @endif
                                         @if (isset($definitions[$name]) && $definitions[$name]->goal !== null)
                                             <span class="block text-xs text-slate-600">Meta: {{ $definitions[$name]->goal }}</span>
@@ -179,7 +179,7 @@
                                         @endphp
                                         @if ($trend->isNotEmpty())
                                             <span class="block text-xs text-slate-600" aria-label="Tendencia de instantáneas disponibles">
-                                                Tendencia: {{ $trend->map(fn ($point) => $point['captured_at']?->format('d/m/Y H:i').': '.(is_array($point['value']) ? json_encode($point['value'], JSON_UNESCAPED_UNICODE) : $point['value']))->implode(' → ') }}
+                                                Tendencia: {{ $trend->map(fn ($point) => $point['captured_at']?->format('d/m/Y H:i').': '.\App\Support\KpiFormat::value($point['value']))->implode(' → ') }}
                                             </span>
                                         @endif
                                     </dd>

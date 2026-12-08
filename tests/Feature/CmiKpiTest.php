@@ -338,7 +338,7 @@ class CmiKpiTest extends TestCase
 
         $this->actingAs($manager)->get('/proyectos/'.$project->getKey().'/cmi-completo')
             ->assertOk()->assertSee('No iniciado')->assertSee('Completado con evidencia')
-            ->assertSee('Cierre posterior al corte')->assertSee('Cierre sin fecha real')->assertSee('Porcentaje Hitos A Tiempo')->assertSee('28.571');
+            ->assertSee('Cierre posterior al corte')->assertSee('Cierre sin fecha real')->assertSee('Porcentaje Hitos A Tiempo')->assertSee('28.57')->assertDontSee('28.571');
     }
 
     public function test_umbrales_configurables_respetan_sentido_y_recalculan_semaforos(): void
