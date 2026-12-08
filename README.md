@@ -50,7 +50,7 @@ El seeder (`database/seeders/DemoSeeder.php`) recorre cada proyecto con los serv
 | Proyecto | Fase | Qué muestra | Salud en el CMI |
 |---|---|---|---|
 | PRY-001 Portal de matrículas | Inicio | Acta pendiente de aprobación del sponsor y 2 interesados | Verde |
-| PRY-002 App móvil de biblioteca | Planificación | Enfoque, EDT, cronograma con Gantt y presupuesto; faltan RACI, riesgos y línea base | Amarillo (35 días en la fase) |
+| PRY-002 App móvil de biblioteca | Planificación | Enfoque, EDT, Gantt, presupuesto, equipo, RACI y riesgos; faltan comunicaciones, calidad y línea base | Amarillo (35 días en la fase) |
 | PRY-003 ERP de inventarios | Ejecución | Kanban con tareas hechas, en curso y por hacer; horas, costos, incidentes y un entregable en revisión | Verde |
 | PRY-004 Sistema de tutorías | Seguimiento y control | Línea base, ejecución completa y sobrecosto del 25 % | Rojo (fecha de fin vencida) |
 | PRY-005 Migración a la nube | Cierre | Aceptación formal e informe final (SPI 1,0 y CPI 1,04); faltan las lecciones aprendidas | Verde |
@@ -82,11 +82,11 @@ Cada PR ejecuta `.github/workflows/ci.yml`: Pint + Larastan → PHPUnit con cobe
 
 ## Estado de los criterios de aceptación (prompt.md §8)
 - [x] Un gerente no puede ver ni modificar proyectos ajenos (tests `ProjectPortfolioTest`, `ProjectPolicyTest`)
-- [x] No se avanza de fase sin entregables obligatorios y aprobación registrada (`PhaseServiceTest`, `PhaseFlowTest` y los tests de cada fase en `tests/Feature/{Inicio,Planificacion,Ejecucion,Cierre}`)
+- [x] No se avanza de fase sin entregables obligatorios y aprobación registrada; cada fase solo acepta sus propios registros (`PhaseGuardTest`, `PhaseServiceTest`, `PhaseFlowTest` y los tests de cada fase en `tests/Feature/{Inicio,Planificacion,Ejecucion,Cierre}`)
 - [ ] Las solicitudes de cambio actualizan la línea base y se auditan (spec 008, pendiente)
 - [ ] KPIs de los CMI con tests de EVM: CMI básico hecho (spec 005, `ScorecardServiceTest`); faltan el EVM de la spec 008 y las 4 perspectivas de la 010
-- [ ] Comentario automático en cada PR (hecho, spec 001) y Quality Gate bloqueante: falta crear el secreto `SONAR_TOKEN` y la protección de la rama `main`
+- [ ] Comentario automático en cada PR (hecho, spec 001) y Quality Gate bloqueante: `main` ya está protegida (PR y 3 checks obligatorios); falta crear el secreto `SONAR_TOKEN` para que SonarCloud analice
 - [ ] Revisión WCAG 2.2 AA (spec 012, pendiente; la base ya es accesible y el Kanban se maneja con teclado)
 - [x] Seeders: 1 superadmin, 3 gerentes y 5 proyectos en fases y estados de salud distintos (`DemoSeederTest`)
 
-Pendiente de la spec 006: los módulos de matriz RACI, registro de riesgos, plan de comunicaciones y criterios de calidad (tareas T010 a T013). Hasta entonces, esos entregables se marcan como completos con una evidencia de texto.
+Cada fase solo acepta sus propios registros mientras el proyecto está en ella (middleware `phase:`, `PhaseGuardTest`): por ejemplo, no se puede crear una EDT en un proyecto que sigue en Inicio. El equipo se puede registrar en Planificación y en Ejecución.

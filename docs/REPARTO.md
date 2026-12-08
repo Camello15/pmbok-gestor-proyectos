@@ -14,12 +14,12 @@ Actualizado el 8 de diciembre de 2026. 9 de las 12 specs están integradas en `m
 
 | Spec | Responsable | Estado | Siguiente paso |
 |---|---|---|---|
-| 001 Base técnica y CI | Camilo | ✅ Integrada (PR #1) | Crear el secreto `SONAR_TOKEN` y la protección de rama (T017, ver `specs/001-base-y-ci/quickstart.md`) |
+| 001 Base técnica y CI | Camilo | ✅ Integrada (PR #1); `main` protegida (PR obligatorio y 3 checks) | Crear el secreto `SONAR_TOKEN` en SonarCloud (T017, ver `specs/001-base-y-ci/quickstart.md`) |
 | 002 Usuarios, roles y auditoría | Camilo | ✅ Integrada (PR #1) | — |
 | 003 Portafolio y motor de fases | Camilo | ✅ Integrada (PR #1) | — |
 | 011 Observabilidad | Camilo | ✅ Integrada (PR #1) | Opcional: Alertmanager (T016) |
 | 004 Fase de Inicio | Cristina | ✅ Integrada (PRs #3 y #4) | — |
-| 006 Planificación | Cristina | ⚠️ Integrada en parte (PR #5) | Módulos de RACI, riesgos, comunicaciones y calidad (T010 a T013) |
+| 006 Planificación | Cristina | ✅ Integrada (PR #5; entrega 3 con RACI, riesgos, comunicaciones y calidad) | — |
 | 007 Ejecución | Cristina | ✅ Integrada (PR #7) | — |
 | 009 Cierre | Cristina | ✅ Integrada (PR #8) | — |
 | 005 CMI básico | Bryan | ✅ Integrada (PR #6) | Pendientes T021 y T022 de su `tasks.md` |

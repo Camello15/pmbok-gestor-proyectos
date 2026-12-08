@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureProjectPhase;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\RecordPrometheusMetrics;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', EnsureUserIsActive::class);
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
+            'phase' => EnsureProjectPhase::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));

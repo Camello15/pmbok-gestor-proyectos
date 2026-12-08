@@ -6,6 +6,7 @@ use App\Enums\Phase;
 use App\Enums\Role;
 use App\Models\Activity;
 use App\Models\Project;
+use App\Models\Stakeholder;
 use App\Models\Task;
 use App\Models\TeamMember;
 use App\Models\User;
@@ -14,6 +15,7 @@ use App\Services\ClosureService;
 use App\Services\ExecutionService;
 use App\Services\InicioService;
 use App\Services\PhaseService;
+use App\Services\PlanningRegistersService;
 use App\Services\PlanningService;
 use App\Services\ProjectService;
 use Carbon\CarbonImmutable;
@@ -43,6 +45,7 @@ class DemoSeeder extends Seeder
         private readonly PhaseService $phases,
         private readonly InicioService $inicio,
         private readonly PlanningService $planning,
+        private readonly PlanningRegistersService $registers,
         private readonly ExecutionService $execution,
         private readonly ClosureService $closure,
     ) {}
@@ -225,21 +228,88 @@ class DemoSeeder extends Seeder
             'amount' => round($budget * 0.10, 2),
         ], $manager);
 
-        // PRY-002 se queda con la planificación en curso: falta la RACI, los riesgos y la línea base.
+        $this->seedPlanningRegisters($project, $manager, $isCurrent);
+
+        // PRY-002 se queda con la planificación en curso: falta el plan de comunicaciones, la calidad y la línea base.
         if ($isCurrent) {
             return;
         }
 
-        $this->completeManual($project, $manager, Phase::Planificacion, 'Documento aprobado en la reunión de planificación.');
         $this->planning->approveBaseline($project, 'Línea base inicial aprobada por el comité.', $manager);
+    }
+
+    /**
+     * Spec 006 · entrega 3: equipo, RACI, riesgos, comunicaciones y calidad.
+     * En el proyecto que sigue en Planificación solo se arma el equipo, la RACI y los riesgos.
+     */
+    private function seedPlanningRegisters(Project $project, User $manager, bool $isCurrent): void
+    {
+        $members = [];
+        foreach ([['Carla Ruiz', 'Líder técnica', 28], ['Jorge Celi', 'Desarrollador', 20], ['Paola Ríos', 'QA', 16]] as [$name, $role, $rate]) {
+            $members[] = (string) $this->execution->addTeamMember($project, ['name' => $name, 'role' => $role, 'hourly_rate' => $rate], $manager)->getKey();
+        }
+
+        // [fila, letras de Carla, Jorge y Paola]
+        foreach ([
+            ['Diseño de arquitectura', ['A', 'R', 'C']],
+            ['Desarrollo del módulo principal', ['A', 'R', 'I']],
+            ['Integración y pruebas', ['A', 'C', 'R']],
+        ] as [$item, $letters]) {
+            $this->registers->createRaciRow($project, [
+                'item_label' => $item,
+                'assignments' => array_combine($members, $letters),
+            ], $manager);
+        }
+
+        // [descripción, categoría, probabilidad, impacto, estrategia, plan, responsable, disparador]
+        foreach ([
+            ['Cambios frecuentes de requisitos por parte del usuario', 'alcance', 4, 4, 'mitigar', 'Revisiones quincenales con el sponsor y control de cambios.', 'Gerente de proyecto', 'Más de 3 cambios por iteración'],
+            ['Rotación de un desarrollador clave', 'recursos', 2, 4, 'mitigar', 'Documentación y programación en pareja.', 'Carla Ruiz', 'Aviso de renuncia'],
+            ['Retraso del proveedor de infraestructura', 'externo', 2, 3, 'transferir', 'Penalidades en el contrato.', 'Gerente de proyecto', 'Entrega del ambiente fuera de fecha'],
+        ] as [$description, $category, $probability, $impact, $strategy, $responsePlan, $owner, $trigger]) {
+            $this->registers->createRisk($project, [
+                'description' => $description,
+                'category' => $category,
+                'probability' => $probability,
+                'impact' => $impact,
+                'response_strategy' => $strategy,
+                'response_plan' => $responsePlan,
+                'owner' => $owner,
+                'trigger' => $trigger,
+            ], $manager);
+        }
+
+        if ($isCurrent) {
+            return;
+        }
+
+        foreach (Stakeholder::where('project_id', (string) $project->getKey())->get() as $index => $stakeholder) {
+            $this->registers->createCommunication($project, [
+                'stakeholder_id' => (string) $stakeholder->getKey(),
+                'information' => $index === 0 ? 'Informe de avance, costo y riesgos' : 'Demostración de los entregables',
+                'frequency' => $index === 0 ? 'quincenal' : 'por_hito',
+                'channel' => $index === 0 ? 'Reunión y correo' : 'Demo en vivo',
+                'responsible' => 'Gerente de proyecto',
+            ], $manager);
+        }
+
+        foreach ([
+            ['Módulo principal', 'Cobertura de pruebas ≥ 80 % y 0 defectos críticos abiertos.', 'El usuario completa los 5 flujos principales sin ayuda.', 'Pruebas automatizadas y demo con el usuario'],
+            ['Sistema en producción', 'Tiempo de respuesta p95 < 500 ms y disponibilidad ≥ 99 %.', 'Acta de aceptación firmada por el sponsor.', 'Monitoreo con Prometheus y Grafana'],
+        ] as [$deliverable, $standard, $acceptance, $method]) {
+            $this->registers->createQualityCriterion($project, [
+                'deliverable_name' => $deliverable,
+                'quality_standard' => $standard,
+                'acceptance_criteria' => $acceptance,
+                'verification_method' => $method,
+            ], $manager);
+        }
     }
 
     private function seedEjecucion(Project $project, User $manager, float $costFactor, bool $isCurrent): void
     {
-        $members = [];
-        foreach ([['Carla Ruiz', 'Líder técnica', 28], ['Jorge Celi', 'Desarrollador', 20], ['Paola Ríos', 'QA', 16]] as [$name, $role, $rate]) {
-            $members[] = $this->execution->addTeamMember($project, ['name' => $name, 'role' => $role, 'hourly_rate' => $rate], $manager);
-        }
+        // El equipo se registró en Planificación (spec 006) junto con la matriz RACI.
+        $members = TeamMember::where('project_id', (string) $project->getKey())->get()->all();
 
         $this->execution->syncTasksFromBaseline($project, $manager);
 

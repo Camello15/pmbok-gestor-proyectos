@@ -12,6 +12,7 @@ use App\Models\ConsolidatedLesson;
 use App\Models\Incident;
 use App\Models\Project;
 use App\Models\ProjectClosure;
+use App\Models\QualityCriterion;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\WbsItem;
@@ -186,6 +187,11 @@ class ClosureService
         $qualityDefined = is_array($qualityDeliverable) && (bool) ($qualityDeliverable['completed'] ?? false);
         $rawEvidence = is_array($qualityDeliverable) ? ($qualityDeliverable['evidence'] ?? null) : null;
         $qualityEvidence = is_string($rawEvidence) && trim($rawEvidence) !== '' ? trim($rawEvidence) : null;
+        // Spec 006: si hay criterios de calidad registrados, el informe los resume en lugar del texto de evidencia.
+        $criteria = QualityCriterion::where('project_id', $projectId)->get();
+        if ($criteria->isNotEmpty()) {
+            $qualityEvidence = $criteria->map(fn (QualityCriterion $c) => "{$c->deliverable_name}: {$c->acceptance_criteria}")->implode(' · ');
+        }
 
         return [
             'baseline_version' => $baseline?->version,
