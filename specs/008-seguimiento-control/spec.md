@@ -1,7 +1,7 @@
 # Especificación: Seguimiento, control y cambios
 
 **Rama:** `008-seguimiento-control` · **Responsable:** Bryan Villa · **Iteración:** 3 · **Depende de:** 007 (datos), 006 (líneas base)
-**Estado:** ✅ Especificada y aclarada → **siguiente paso: `/speckit.plan`** (el motor de EVM puede escribirse ya con tests numéricos)
+**Estado:** Cerrada; T001–T014 completas y criterios de aceptación verificados. Evidencia final en `tasks.md`, `plan.md` y `research.md`.
 **Dominios PMBOK 7:** Medición · Incertidumbre
 **Entrada:** "Durante el seguimiento y control el gerente necesita medir el desempeño del proyecto frente a sus líneas base con la técnica de valor ganado…" (plan.md §4, spec 008)
 
@@ -33,6 +33,17 @@
 3. **Dado** una solicitud, **cuando** se rechaza con un motivo, **entonces** la línea base no cambia.
 4. Con al menos una solicitud resuelta se completa `control_cambios`.
 
+#### Contrato para cambios de alcance
+
+Una solicitud de tipo `alcance` debe declarar `scope_change.operation` (`add`, `remove` o `replace`) y `scope_change.kind` (`wbs` o `backlog`). `remove` y `replace` requieren `target_ref` con tipo e ID del elemento de la baseline vigente (por ejemplo `wbs:<id>`); `add` y `replace` requieren `new_item` con los campos requeridos por el tipo. Toda solicitud conserva además descripción, justificación, entregables afectados y referencia de auditoría.
+
+- WBS: código jerárquico, nombre y descripción del entregable; código único en la baseline.
+- Backlog: código, título, prioridad y puntos de historia; código único en la baseline.
+- Retiro o sustitución requiere un objetivo único existente en la baseline vigente. WBS con hijos, actividades vinculadas o partidas presupuestarias asociadas no se pueden retirar ni sustituir. Una operación inválida no cambia el estado de la solicitud ni crea una baseline.
+- La aprobación aplica la operación a una copia del snapshot y crea N+1 con referencia a la solicitud y detalle del impacto; N permanece intacta. Solo una aplicación por solicitud es válida.
+
+La aplicación es append-only y usa una reclamación atómica por solicitud y un bloqueo por proyecto. El despliegue MongoDB disponible no soporta transacciones multidocumento; una interrupción deja la solicitud recuperable y los reintentos reutilizan la baseline con la misma `change_request_id` (índice único sparse). La operación no afirma garantizar inmutabilidad frente a escrituras directas fuera de los servicios de planificación y cambio.
+
 ### Historia 3 · Seguimiento de riesgos y lecciones en curso (P2)
 1. El gerente actualiza el estado de los riesgos de la spec 006 (abierto, en seguimiento, materializado o cerrado); un riesgo materializado puede generar un incidente (spec 007) → `seguimiento_riesgos`.
 2. El gerente registra lecciones aprendidas a medida que surgen (situación, qué funcionó o no, recomendación, dominio PMBOK) → `lecciones_en_curso`.
@@ -59,3 +70,9 @@
 - Colecciones: `change_requests`, `evm_snapshots`, `lessons_learned`. Las versiones de línea base van en `baselines` (definida en la 006).
 - Vista: `resources/views/phases/seguimiento_control.blade.php`; `auto=true` en sus claves.
 - Skill `senior-architect` para el ADR del versionado de las líneas base.
+
+## Cierre verificado
+
+- **SC-001:** `EvmServiceTest.php` con Xdebug cubrió 43/43 líneas y 6/6 métodos (100 %).
+- **SC-002:** las pruebas de solicitudes de cambio confirman que aprobar crea N+1 y conserva intacta N.
+- La suite de seguimiento/control, regresiones seleccionadas 006/007, Pint y PHPStan pasan; el detalle reproducible de comandos y resultados consta en `tasks.md`.
