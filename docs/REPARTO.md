@@ -10,20 +10,22 @@ Equipo de 3 integrantes. El reparto es **por capas**: cada persona tiene 4 specs
 
 ## Estado
 
+Actualizado el 8 de diciembre de 2026. 9 de las 12 specs están integradas en `main`.
+
 | Spec | Responsable | Estado | Siguiente paso |
 |---|---|---|---|
-| 001 Base técnica y CI | Camilo | ✅ Spec, plan, tareas e implementación | Configurar los secretos de SonarQube (ver `specs/001-base-y-ci/quickstart.md`) |
-| 002 Usuarios, roles y auditoría | Camilo | ✅ Spec, plan, tareas e implementación | — |
-| 003 Portafolio y motor de fases | Camilo | ✅ Spec, plan, tareas e implementación | — |
-| 011 Observabilidad | Camilo | ✅ Spec, plan, tareas e implementación | — |
-| 004 Fase de Inicio | Cristina | 📝 `spec.md` especificado y aclarado | `/speckit.plan` |
-| 006 Planificación | Cristina | 📝 `spec.md` especificado y aclarado | `/speckit.plan` (después de 004) |
-| 007 Ejecución | Cristina | 📝 `spec.md` especificado y aclarado | `/speckit.plan` (después de 006) |
-| 009 Cierre | Cristina | 📝 `spec.md` especificado y aclarado | `/speckit.plan` (después de 008) |
-| 005 CMI básico | Bryan | 📝 `spec.md` especificado y aclarado | `/speckit.plan` (puede empezar ya) |
-| 008 Seguimiento y control | Bryan | 📝 `spec.md` especificado y aclarado | `/speckit.plan` (el motor de EVM puede empezar ya con datos de prueba) |
-| 010 CMI completo | Bryan | 📝 `spec.md` especificado y aclarado | `/speckit.plan` (después de 005 y 008) |
-| 012 UX, accesibilidad y entrega | Bryan | 📝 `spec.md` especificado y aclarado | Al final |
+| 001 Base técnica y CI | Camilo | ✅ Integrada (PR #1) | Crear el secreto `SONAR_TOKEN` y la protección de rama (T017, ver `specs/001-base-y-ci/quickstart.md`) |
+| 002 Usuarios, roles y auditoría | Camilo | ✅ Integrada (PR #1) | — |
+| 003 Portafolio y motor de fases | Camilo | ✅ Integrada (PR #1) | — |
+| 011 Observabilidad | Camilo | ✅ Integrada (PR #1) | Opcional: Alertmanager (T016) |
+| 004 Fase de Inicio | Cristina | ✅ Integrada (PRs #3 y #4) | — |
+| 006 Planificación | Cristina | ⚠️ Integrada en parte (PR #5) | Módulos de RACI, riesgos, comunicaciones y calidad (T010 a T013) |
+| 007 Ejecución | Cristina | ✅ Integrada (PR #7) | — |
+| 009 Cierre | Cristina | ✅ Integrada (PR #8) | — |
+| 005 CMI básico | Bryan | ✅ Integrada (PR #6) | Pendientes T021 y T022 de su `tasks.md` |
+| 008 Seguimiento y control | Bryan | 📝 Especificada | `/speckit.plan` (ya existen la línea base de 006 y el AC/EV de 007) |
+| 010 CMI completo | Bryan | 📝 Especificada | `/speckit.plan` (después de 008) |
+| 012 UX, accesibilidad y entrega | Bryan | 📝 Especificada | Al final; el seeder de demostración ya tiene datos en cada fase |
 
 ## Orden sugerido para que nadie se bloquee
 
