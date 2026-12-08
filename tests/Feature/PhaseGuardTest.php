@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Phase;
 use App\Models\Incident;
+use App\Models\LessonLearned;
 use App\Models\Project;
 use App\Models\WbsItem;
 use Tests\TestCase;
@@ -72,6 +73,32 @@ class PhaseGuardTest extends TestCase
         $project = Project::factory()->managedBy($manager)->create(['current_phase' => Phase::Inicio->value]);
         $this->actingAs($manager)->post(route('projects.execution.team-members.store', $project), $data)
             ->assertSessionHasErrors('phase');
+    }
+
+    public function test_las_lecciones_de_seguimiento_no_se_registran_en_inicio(): void
+    {
+        $manager = $this->gerente();
+        $project = Project::factory()->managedBy($manager)->create(['current_phase' => Phase::Inicio->value]);
+
+        $this->actingAs($manager)->post(route('projects.lessons.store', $project), [
+            'situation' => 'x', 'what_worked_or_not' => 'x', 'recommendation' => 'x', 'domain' => 'equipo',
+        ])->assertSessionHasErrors('phase');
+
+        $this->assertSame(0, LessonLearned::count());
+        $project->refresh();
+        $this->assertFalse((bool) collect($project->deliverablesFor(Phase::SeguimientoControl))->keyBy('key')['lecciones_en_curso']['completed']);
+    }
+
+    public function test_los_registros_de_seguimiento_se_aceptan_desde_ejecucion(): void
+    {
+        $manager = $this->gerente();
+        $project = Project::factory()->managedBy($manager)->create(['current_phase' => Phase::Ejecucion->value]);
+
+        $this->actingAs($manager)->post(route('projects.lessons.store', $project), [
+            'situation' => 'x', 'what_worked_or_not' => 'x', 'recommendation' => 'x', 'domain' => 'equipo',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(1, LessonLearned::count());
     }
 
     public function test_un_gerente_ajeno_sigue_recibiendo_403_aunque_la_fase_no_coincida(): void

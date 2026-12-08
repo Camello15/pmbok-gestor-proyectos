@@ -171,6 +171,7 @@ class LessonLearnedTest extends TestCase
         return Project::factory()->create([
             'code' => $code,
             'manager_id' => (string) $manager->getKey(),
+            'current_phase' => Phase::SeguimientoControl->value,
         ]);
     }
 
