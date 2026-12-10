@@ -22,10 +22,10 @@ Actualizado el 8 de diciembre de 2026. Estado contrastado con las tareas de cada
 | 006 Planificación | Cristina | ✅ Implementada e integrada | — |
 | 007 Ejecución | Cristina | ✅ Implementada e integrada | — |
 | 009 Cierre | Cristina | ✅ Implementada e integrada | — |
-| 005 CMI básico | Bryan | ✅ Implementada | T021/T022 pendientes (método SC-002 y Quality Gate aplicable) |
+| 005 CMI básico | Bryan | ✅ Implementada y cerrada | — |
 | 008 Seguimiento y control | Bryan | ✅ Implementada y cerrada funcionalmente | — |
 | 010 CMI completo | Bryan | ✅ Implementada y cerrada funcionalmente | — |
-| 012 UX, accesibilidad y entrega | Bryan | 🟡 10/12 completas, 2 parciales (91,67 %) | T005/T012 parciales |
+| 012 UX, accesibilidad y entrega | Bryan | ✅ 12/12 tareas completas | Pendiente: evaluar la accesibilidad de la pantalla de Cierre |
 
 ## Orden sugerido para que nadie se bloquee
 

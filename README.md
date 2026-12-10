@@ -85,8 +85,8 @@ Cada PR ejecuta `.github/workflows/ci.yml`: Pint + Larastan → PHPUnit con cobe
 - [x] No se avanza de fase sin entregables obligatorios y aprobación registrada; cada fase solo acepta sus propios registros (`PhaseGuardTest`, `PhaseServiceTest`, `PhaseFlowTest` y los tests de cada fase en `tests/Feature/{Inicio,Planificacion,Ejecucion,Cierre}`)
 - [x] Las solicitudes de cambio actualizan la línea base y se auditan (spec 008; tests `SeguimientoControl/ChangeRequestTest`)
 - [x] KPIs de los CMI con tests de EVM (specs 005, 008 y 010; suites `Scorecard*` y `Cmi*`)
-- [ ] Comentario automático en cada PR (hecho, spec 001) y Quality Gate bloqueante: `main` ya está protegida (PR y 3 checks obligatorios); falta crear el secreto `SONAR_TOKEN` para que SonarCloud analice
-- [ ] Revisión WCAG 2.2 AA (spec 012: axe no encontró violaciones en 16 vistas; falta completar revisión manual de teclado/foco/responsive y evaluar Cierre)
+- [x] Comentario automático en cada PR (spec 001) y Quality Gate bloqueante: `main` exige PR y los checks "Build y análisis estático", "Tests y cobertura" y "SonarQube Quality Gate"; SonarCloud analiza cada PR con `SONAR_TOKEN` (Quality Gate aprobado en los PR #17 y #18)
+- [ ] Revisión WCAG 2.2 AA (spec 012: axe no encontró violaciones en 16 vistas y la revisión manual de teclado y foco consta en `docs/auditoria-ux.md`; falta evaluar la pantalla de Cierre)
 - [x] Seeders: 1 superadmin, 3 gerentes y 5 proyectos en fases y estados de salud distintos (`DemoSeederTest`)
 
 Cada fase solo acepta sus propios registros mientras el proyecto está en ella (middleware `phase:`, `PhaseGuardTest`): por ejemplo, no se puede crear una EDT en un proyecto que sigue en Inicio. El equipo se puede registrar en Planificación y en Ejecución.

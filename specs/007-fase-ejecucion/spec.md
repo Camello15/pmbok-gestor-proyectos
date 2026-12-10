@@ -1,7 +1,7 @@
 # Especificación: Fase de Ejecución
 
 **Rama:** `007-fase-ejecucion` · **Responsable:** Cristina Feijo · **Iteración:** 2 · **Depende de:** 006
-**Estado:** ✅ Especificada y aclarada → **siguiente paso: `/speckit.plan`**
+**Estado:** ✅ Implementada e integrada (plan y tareas en esta carpeta)
 **Dominios PMBOK 7:** Trabajo del proyecto · Entrega · Equipo
 **Entrada:** "En la fase de Ejecución el gerente y su equipo gestionan las tareas derivadas de la planificación en un tablero Kanban…" (plan.md §4, spec 007)
 
