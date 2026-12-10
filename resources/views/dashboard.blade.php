@@ -79,7 +79,7 @@
         </div>
     </section>
 
-    <section class="card mb-6 overflow-x-auto" aria-labelledby="cmi-portafolio-fuentes">
+    <section class="card mb-6" aria-labelledby="cmi-portafolio-fuentes">
         <h2 id="cmi-portafolio-fuentes" class="mb-3 text-lg font-semibold">CMI del portafolio · señales disponibles por proyecto</h2>
         <p class="mb-3 text-sm text-slate-600">Se muestran valores de origen por proyecto, cobertura de indicadores y los agregados financieros disponibles. La puntuación del CMI solo se calcula con indicadores semaforizados en las cuatro perspectivas.</p>
         @php($financialTotals = $portfolio['cmi_financial_totals'])
@@ -90,7 +90,7 @@
             </div>
             <div class="rounded border p-3">
                 <dt class="text-sm text-slate-600">AC total de los informes EVM guardados</dt>
-                <dd class="font-semibold">{{ $financialTotals['ac'] ?? 'Sin datos verificables' }} · {{ $financialTotals['ac_projects'] }}/{{ $financialTotals['portfolio_projects'] }} proyectos con fuente</dd>
+                <dd class="font-semibold">{{ \App\Support\KpiFormat::value($financialTotals['ac'] ?? null) }} · {{ $financialTotals['ac_projects'] }}/{{ $financialTotals['portfolio_projects'] }} proyectos con fuente</dd>
             </div>
         </dl>
         @if ($user->isSuperadmin())
@@ -101,15 +101,17 @@
             </nav>
         @endif
         @if (count($portfolio['cmi_projects']) > 0)
+            <div class="overflow-x-auto rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" role="region" aria-label="Señales CMI por proyecto; desplazamiento horizontal" tabindex="0">
             <table class="w-full text-left">
+                <caption class="sr-only">Señales CMI disponibles por proyecto</caption>
                 <thead><tr class="border-b">
-                    <th class="px-2 py-2">Proyecto</th><th class="px-2 py-2">Fase</th>
-                    <th class="px-2 py-2">CPI</th><th class="px-2 py-2">SPI</th>
-                    <th class="px-2 py-2">EAC</th><th class="px-2 py-2">BAC</th><th class="px-2 py-2">VAC (BAC−EAC)</th>
-                    <th class="px-2 py-2">Incidentes cliente abiertos</th>
-                    <th class="px-2 py-2">Riesgos altos abiertos</th>
-                    <th class="px-2 py-2">Lecciones</th><th class="px-2 py-2">Horas de capacitación</th>
-                    <th class="px-2 py-2">Disponibilidad por perspectiva</th>
+                    <th scope="col" class="px-2 py-2">Proyecto</th><th scope="col" class="px-2 py-2">Fase</th>
+                    <th scope="col" class="px-2 py-2">CPI</th><th scope="col" class="px-2 py-2">SPI</th>
+                    <th scope="col" class="px-2 py-2">EAC</th><th scope="col" class="px-2 py-2">BAC</th><th scope="col" class="px-2 py-2">VAC (BAC−EAC)</th>
+                    <th scope="col" class="px-2 py-2">Incidentes cliente abiertos</th>
+                    <th scope="col" class="px-2 py-2">Riesgos altos abiertos</th>
+                    <th scope="col" class="px-2 py-2">Lecciones</th><th scope="col" class="px-2 py-2">Horas de capacitación</th>
+                    <th scope="col" class="px-2 py-2">Disponibilidad por perspectiva</th>
                 </tr></thead>
                 <tbody>
                     @foreach ($portfolio['cmi_projects'] as $item)
@@ -137,18 +139,21 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         @else
             <p>No hay proyectos visibles para consolidar.</p>
         @endif
     </section>
 
     @if ($user->isSuperadmin())
-        <section class="card mb-6 overflow-x-auto" aria-labelledby="ranking-cmi-portafolio">
+        <section class="card mb-6" aria-labelledby="ranking-cmi-portafolio">
             <h2 id="ranking-cmi-portafolio" class="mb-3 text-lg font-semibold">Ranking de salud CMI</h2>
             <p class="mb-3 text-sm text-slate-600">Solo participan proyectos con al menos un indicador semaforizado en las cuatro perspectivas. Cada perspectiva pesa 25 %; los indicadores sin semáforo no se convierten en cero.</p>
             @if (count($portfolio['cmi_ranked_projects']) > 0)
+                <div class="overflow-x-auto rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" role="region" aria-label="Ranking de salud CMI; desplazamiento horizontal" tabindex="0">
                 <table class="w-full text-left">
-                    <thead><tr class="border-b"><th class="px-2 py-2">Puesto</th><th class="px-2 py-2">Proyecto</th><th class="px-2 py-2">Score</th><th class="px-2 py-2">Cobertura por perspectiva</th></tr></thead>
+                    <caption class="sr-only">Ranking de salud CMI del portafolio</caption>
+                    <thead><tr class="border-b"><th scope="col" class="px-2 py-2">Puesto</th><th scope="col" class="px-2 py-2">Proyecto</th><th scope="col" class="px-2 py-2">Score</th><th scope="col" class="px-2 py-2">Cobertura por perspectiva</th></tr></thead>
                     <tbody>
                         @foreach ($portfolio['cmi_ranked_projects'] as $ranked)
                             <tr class="border-b">
@@ -164,6 +169,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             @else
                 <p>No hay proyectos con cobertura semaforizada en las cuatro perspectivas; no se calcula score ni ranking.</p>
             @endif

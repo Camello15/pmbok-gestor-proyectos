@@ -32,3 +32,19 @@
 - T007 está validada por la ejecución previa del seeder y su prueba de regresión pasó en la suite PHPUnit completa de T012.
 - T012 pasó con las versiones fijadas en el lock dentro del entorno temporal descrito; no se modificaron `composer.json` ni `composer.lock`.
 - T005: las dos regiones se desplazan con ArrowRight y permiten volver con Shift+Tab al enlace previo; el 0 inicial fue una lectura inmediata antes de que el navegador aplicara el scroll nativo.
+
+## Reverificación tras el recorrido QA (2026-12-09)
+
+Con los datos demo limpios (PRY-001 a PRY-005) y la app reconstruida, axe-core 4.14.0 (etiquetas WCAG 2.0/2.1 A/AA y 2.2 AA) inyectado en Chromium:
+
+- **Superadmin a 1440 px:** 34 vistas (inicio, proyectos, alta/edición, usuarios, plantillas, auditoría, catálogo CMI, lecciones, estado, ficha/edición/CMI/CMI completo de los 5 proyectos y las 4 vistas de Seguimiento y control): 0 violaciones.
+- **Gerente (Ana) a 1440 y 375 px y Superadmin a 375 px:** 0 violaciones salvo una grave: `scrollable-region-focusable` en la tabla «Historial de pasos de fase» de `projects/show.blade.php` (Spec 003), que a 375 px tiene scroll horizontal y no recibe foco. Se informa a su responsable; no se corrige desde esta spec.
+- **Corregido aquí:** el bloque de historial del CMI completo usaba `div` con `aria-labelledby` (resultado `incomplete` `aria-prohibited-attr`); ahora es `section`, y axe ya no lo marca.
+- **375×812:** ninguna de 18 vistas desborda horizontalmente fuera de las regiones con scroll.
+- **Documentación:** README, guías de rol, auditoría UX, guion y arquitectura presentes; todos los enlaces locales resuelven.
+- **Validación:** suite completa `OK (224 tests, 1507 assertions)`.
+
+## Correcciones tras el recorrido integral (2026-12-09)
+
+- Formato numérico: las vistas de las Specs 005, 008 y 010 usan el mismo formato que el resto de la app (8,000.00). Las vistas de otras specs no se modificaron; sus hallazgos (ids duplicados, textos con tuteo, fechas ISO, formularios visibles tras cerrar) se informaron a sus responsables.
+- Validación: suite completa `OK (227 tests, 1534 assertions)`, Pint `PASS` (201 archivos), PHPStan `[OK] No errors`, `git diff --check` sin errores.

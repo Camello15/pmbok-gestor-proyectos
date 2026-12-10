@@ -141,7 +141,7 @@
                         </div>
                         <p class="mt-2">Tipo: {{ \App\Models\ChangeRequest::TYPES[$change->type] ?? $change->type }}</p>
                         <p>Justificación: {{ $change->justification }}</p>
-                        <p>Impacto estimado: {{ $change->impact_days }} días; {{ number_format($change->impact_cost, 2, ',', '.') }} de costo.</p>
+                        <p>Impacto estimado: {{ $change->impact_days }} días; {{ number_format($change->impact_cost, 2) }} de costo.</p>
                         <p>Entregables afectados: {{ implode(', ', $change->affected_deliverables ?? []) ?: '—' }}</p>
                         @if ($change->scope_change)
                             <p>Operación de alcance: {{ ucfirst($change->scope_change['operation'] ?? '') }} · {{ strtoupper($change->scope_change['kind'] ?? '') }}</p>

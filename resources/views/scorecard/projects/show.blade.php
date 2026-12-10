@@ -189,7 +189,7 @@
                     </article>
                 @endforeach
             </div>
-            <div class="mt-4 border-t pt-3" aria-labelledby="historial-cmi">
+            <section class="mt-4 border-t pt-3" aria-labelledby="historial-cmi">
                 <h3 id="historial-cmi" class="font-semibold">Instantáneas disponibles (más recientes primero)</h3>
                 <form method="get" action="{{ route('projects.cmi.full', $project) }}" class="my-3 flex flex-wrap items-end gap-3">
                     <label>Desde <input type="date" name="from" value="{{ $historyFilters['from'] ?? '' }}"></label>
@@ -207,7 +207,7 @@
                 @empty
                     <p class="text-slate-600">Aún no hay instantáneas históricas.</p>
                 @endforelse
-            </div>
+            </section>
             @isset($milestones, $members)
                 @can('manage', $project)
                 <div class="mt-4 grid gap-4 border-t pt-4 md:grid-cols-3">

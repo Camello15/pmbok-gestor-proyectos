@@ -127,7 +127,7 @@ class EvmReportIntegrationTest extends TestCase
         $this->actingAs($manager)
             ->get(route('projects.evm.history', $project))
             ->assertOk()
-            ->assertSee('3.387,10')
+            ->assertSee('3,387.10')
             ->assertSee('v1');
     }
 
