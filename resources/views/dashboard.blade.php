@@ -94,9 +94,10 @@
             </div>
         </dl>
         @if ($user->isSuperadmin())
-            <nav class="mb-3 flex gap-3" aria-label="Exportar CMI del portafolio">
+            <nav class="mb-3 flex flex-wrap gap-3" aria-label="Acciones del CMI del portafolio">
                 <a class="text-brand-700 underline" href="{{ route('cmi.portfolio.export', 'pdf') }}">Exportar PDF</a>
                 <a class="text-brand-700 underline" href="{{ route('cmi.portfolio.export', 'xlsx') }}">Exportar Excel</a>
+                <a class="text-brand-700 underline" href="{{ route('cmi.indicators.index') }}">Configurar indicadores (metas y umbrales)</a>
             </nav>
         @endif
         @if (count($portfolio['cmi_projects']) > 0)
@@ -128,7 +129,7 @@
                             <td class="px-2 py-2">
                                 <ul>
                                     @foreach ($item['availability'] as $perspective => $coverage)
-                                        <li>{{ str($perspective)->replace('_', ' ')->title() }}: {{ $coverage['available'] }}/{{ $coverage['total'] }} indicadores disponibles</li>
+                                        <li>{{ \App\Support\KpiLabel::for($perspective) }}: {{ $coverage['available'] }}/{{ $coverage['total'] }} indicadores disponibles</li>
                                     @endforeach
                                 </ul>
                             </td>
@@ -156,7 +157,7 @@
                                 <td class="px-2 py-2">{{ number_format($ranked['score'], 2) }}/100</td>
                                 <td class="px-2 py-2">
                                     @foreach ($ranked['score_coverage'] as $perspective => $coverage)
-                                        <span class="block">{{ str($perspective)->replace('_', ' ')->title() }}: {{ $coverage['applicable'] }}/{{ $coverage['total'] }}</span>
+                                        <span class="block">{{ \App\Support\KpiLabel::for($perspective) }}: {{ $coverage['applicable'] }}/{{ $coverage['total'] }}</span>
                                     @endforeach
                                 </td>
                             </tr>

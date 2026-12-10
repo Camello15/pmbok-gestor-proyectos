@@ -30,6 +30,13 @@ class KpiService
         abort_unless($actor->isSuperadmin(), 403);
         $old = $definition?->only(['name', 'perspective', 'formula', 'goal', 'thresholds', 'sense']) ?? [];
         $definition ??= new KpiDefinition;
+        // Los formularios envían cadenas: se guardan como número para que meta y umbrales tengan un tipo coherente.
+        if (array_key_exists('goal', $data)) {
+            $data['goal'] = $data['goal'] === null ? null : (float) $data['goal'];
+        }
+        if (isset($data['thresholds']) && is_array($data['thresholds'])) {
+            $data['thresholds'] = array_map(static fn ($limit) => $limit === null ? null : (float) $limit, $data['thresholds']);
+        }
         $definition->fill($data)->save();
         $this->audit->record($old === [] ? 'cmi.indicador.creado' : 'cmi.indicador.actualizado', $definition, $old,
             $definition->only(['name', 'perspective', 'formula', 'goal', 'thresholds', 'sense']), $actor);
@@ -46,6 +53,8 @@ class KpiService
             throw ValidationException::withMessages(['activity_id' => 'Seleccione un hito del mismo proyecto.']);
         }
 
+        // Se guarda como número: los datos de formulario llegan como cadenas y MongoDB no las convierte.
+        $data['rating'] = (int) $data['rating'];
         $survey = SponsorSurvey::create(array_merge($data, ['project_id' => (string) $project->getKey(), 'recorded_at' => now()]));
         $this->audit->record('cmi.encuesta_sponsor.registrada', $survey, [], $survey->getAttributes(), $actor, (string) $project->getKey());
 
@@ -56,6 +65,8 @@ class KpiService
     public function recordTraining(Project $project, array $data, User $actor): Training
     {
         $this->assertMemberBelongsToProject($project, $data['team_member_id']);
+        // Se guarda como número para que la suma de horas no ignore el registro.
+        $data['hours'] = (float) $data['hours'];
         $training = Training::create(array_merge($data, ['project_id' => (string) $project->getKey(), 'recorded_at' => now()]));
         $this->audit->record('cmi.capacitacion.registrada', $training, [], $training->getAttributes(), $actor, (string) $project->getKey());
 

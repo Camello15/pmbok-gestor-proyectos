@@ -23,8 +23,8 @@ class CmiExportTest extends TestCase
         ]);
 
         $data = app(CmiExportService::class)->projectRows($project);
-        $this->assertContains(['Financiera', 'Cpi', '0.5', 'rojo'], $data['rows']);
-        $this->assertContains(['Financiera', 'Vac', '-1000', ''], $data['rows']);
+        $this->assertContains(['Financiera', 'CPI', '0.5', 'rojo'], $data['rows']);
+        $this->assertContains(['Financiera', 'VAC', '-1000', ''], $data['rows']);
         $this->assertStringContainsString('0.5', view('cmi.export', $data)->render());
 
         $pdf = $this->actingAs($manager)->get(route('projects.cmi.export', [$project, 'format' => 'pdf']))
