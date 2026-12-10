@@ -139,7 +139,7 @@ class ChangeRequestService
             $request->save();
 
             $this->recordOnce(
-                'seguimiento.baseline_n_mas_1_creada',
+                'seguimiento.linea_base_versionada',
                 $newBaseline,
                 ['baseline_version' => $version - 1],
                 [

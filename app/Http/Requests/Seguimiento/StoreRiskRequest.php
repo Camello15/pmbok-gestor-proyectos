@@ -32,4 +32,20 @@ class StoreRiskRequest extends FormRequest
             'status' => ['required', 'string', Rule::in(array_keys(Risk::STATUSES))],
         ];
     }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return [
+            'description' => 'descripción',
+            'category' => 'categoría',
+            'probability' => 'probabilidad',
+            'impact' => 'impacto',
+            'response_strategy' => 'estrategia de respuesta',
+            'response_plan' => 'plan de respuesta',
+            'owner' => 'responsable',
+            'trigger' => 'disparador',
+            'status' => 'estado',
+        ];
+    }
 }

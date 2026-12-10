@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\KpiDefinition;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\KpiLabel;
 use Illuminate\Database\Eloquent\Collection;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
@@ -39,16 +40,16 @@ class CmiExportService
                     continue;
                 }
                 $status = $signals[$code.'_status'] ?? '';
-                $rows[] = [str($perspective)->replace('_', ' ')->title()->toString(), str($code)->replace('_', ' ')->title()->toString(), $this->display($value), is_string($status) ? $status : ''];
+                $rows[] = [KpiLabel::for($perspective), KpiLabel::for($code), $this->display($value), is_string($status) ? $status : ''];
                 $availabilityReason = $code === 'rotacion_porcentaje'
                     ? ($signals['rotacion_motivo_no_disponible'] ?? null)
                     : ($signals[$code.'_motivo'] ?? null);
                 if ($value === null && is_string($availabilityReason) && $availabilityReason !== '') {
-                    $rows[] = ['Disponibilidad', str($code)->replace('_', ' ')->title()->toString(), $availabilityReason, ''];
+                    $rows[] = ['Disponibilidad', KpiLabel::for($code), $availabilityReason, ''];
                 }
                 $goal = $definitions->get($code)?->goal;
                 if ($goal !== null) {
-                    $rows[] = [str($perspective)->replace('_', ' ')->title()->toString(), 'Meta · '.str($code)->replace('_', ' ')->title()->toString(), (string) $goal, ''];
+                    $rows[] = [KpiLabel::for($perspective), 'Meta · '.KpiLabel::for($code), (string) $goal, ''];
                 }
             }
         }
@@ -103,7 +104,7 @@ class CmiExportService
             foreach ($item['availability'] as $perspective => $coverage) {
                 $rows[] = [
                     'Disponibilidad de indicadores',
-                    $project->code.' · '.str($perspective)->replace('_', ' ')->title()->toString(),
+                    $project->code.' · '.KpiLabel::for($perspective),
                     $coverage['available'].'/'.$coverage['total'].' indicadores disponibles; faltan: '.($coverage['missing'] === [] ? 'ninguno' : implode(', ', $coverage['missing'])),
                     '',
                 ];

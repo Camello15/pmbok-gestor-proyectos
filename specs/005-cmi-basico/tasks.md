@@ -72,3 +72,8 @@ No modificar vistas de fase, `PhaseTemplateSeeder`, modelos/servicios de 003 ni 
 - SC-002 conserva el umbral original `< 1 s`; para hacerlo reproducible se aprobó p95 en ventana de 1 minuto, 10 calentamientos y 100 GET `/` medidos con cinco proyectos y sesión Superadmin. T021 verificó el criterio en Grafana; véase `evidence/T021-grafana-2026-12-08.json`.
 - Chart.js está seleccionado por la aclaración y `package-lock.json` está versionado para las dependencias npm.
 - Coordinar rutas y recursos frontend con Cristina antes de integrar; revisar el diff de archivos compartidos para evitar sobrescribir trabajo ajeno.
+
+## Correcciones tras el recorrido integral (2026-12-09)
+
+- El dashboard usa singular cuando corresponde («1 proyecto asignado», «1 proyecto en el portafolio») y ya no mezcla inglés: «snapshots EVM» → «informes EVM guardados», «score CMI» → «puntuación del CMI», «KPI» → «indicador».
+- Cubierto por `QaRecorridoRegressionTest::test_spec005_el_dashboard_usa_singular_y_textos_en_espanol`. Suite completa `OK (227 tests, 1534 assertions)`, Pint `PASS`, PHPStan sin errores.

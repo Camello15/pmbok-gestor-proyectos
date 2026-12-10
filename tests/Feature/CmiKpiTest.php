@@ -194,12 +194,12 @@ class CmiKpiTest extends TestCase
             ->assertSee('11')
             ->assertSee('Hito visible: 4/5')
             ->assertSee('rating')
-            ->assertSee('Cpi')
+            ->assertSee('CPI')
             ->assertSee('Verde')
-            ->assertSee('Cambios Aprobados')
-            ->assertSee('Cambios Rechazados')
-            ->assertSee('Lecciones Registradas')
-            ->assertSee('Porcentaje Entregables Aceptados')
+            ->assertSee('Cambios aprobados')
+            ->assertSee('Cambios rechazados')
+            ->assertSee('Lecciones registradas')
+            ->assertSee('Entregables aceptados (%)')
             ->assertSee('Miembro visible');
 
         $this->actingAs($this->gerente())->get('/proyectos/'.$project->getKey().'/cmi-completo')->assertForbidden();
@@ -338,7 +338,7 @@ class CmiKpiTest extends TestCase
 
         $this->actingAs($manager)->get('/proyectos/'.$project->getKey().'/cmi-completo')
             ->assertOk()->assertSee('No iniciado')->assertSee('Completado con evidencia')
-            ->assertSee('Cierre posterior al corte')->assertSee('Cierre sin fecha real')->assertSee('Porcentaje Hitos A Tiempo')->assertSee('28.57')->assertDontSee('28.571');
+            ->assertSee('Cierre posterior al corte')->assertSee('Cierre sin fecha real')->assertSee('Hitos cumplidos a tiempo (%)')->assertSee('28.57')->assertDontSee('28.571');
     }
 
     public function test_umbrales_configurables_respetan_sentido_y_recalculan_semaforos(): void
@@ -393,7 +393,7 @@ class CmiKpiTest extends TestCase
         $this->assertFalse($signals['aprendizaje_crecimiento']['rotacion_disponible']);
         $this->assertStringContainsString('fecha de alta', $signals['aprendizaje_crecimiento']['rotacion_motivo_no_disponible']);
         $this->actingAs($manager)->get('/proyectos/'.$project->getKey().'/cmi-completo')
-            ->assertOk()->assertSee('Rotacion Porcentaje')->assertSee('Faltan fecha de alta de cada miembro');
+            ->assertOk()->assertSee('Rotación del equipo (%)')->assertSee('Faltan fecha de alta de cada miembro');
 
         $portfolio = app(ScorecardService::class)->portfolioKpis($manager);
         $item = collect($portfolio['cmi_projects'])->first();
@@ -480,7 +480,7 @@ class CmiKpiTest extends TestCase
 
         $this->actingAs($manager)->get('/')->assertOk()->assertSee('CMI del portafolio · señales disponibles por proyecto')
             ->assertSee('Proyecto visible')->assertDontSee('Proyecto privado');
-        $this->assertStringContainsString('BAC total disponible', $this->get('/')->getContent());
+        $this->assertStringContainsString('BAC total de los informes EVM guardados', $this->get('/')->getContent());
         $this->assertStringContainsString('1/2 proyectos con fuente', $this->get('/')->getContent());
     }
 }

@@ -15,6 +15,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class KpiController extends Controller
@@ -31,17 +33,22 @@ class KpiController extends Controller
     public function storeDefinition(Request $request): RedirectResponse
     {
         abort_unless($request->user()?->isSuperadmin(), 403);
-        $data = $request->validate([
-            'code' => ['required', 'string', 'max:80', 'regex:/^[a-z0-9_]+$/', 'unique:kpi_definitions,code'],
+        // La perspectiva la fija el catálogo: si no llega, se deduce del código.
+        $code = (string) $request->input('code');
+        if (! $request->filled('perspective') && isset(KpiDefinition::CATALOG[$code])) {
+            $request->merge(['perspective' => KpiDefinition::CATALOG[$code]['perspective']]);
+        }
+        $data = $this->validateDefinition($request, [
+            'code' => ['required', 'string', Rule::in(array_keys(KpiDefinition::CATALOG)), 'unique:kpi_definitions,code'],
             'name' => ['required', 'string', 'max:160'],
-            'perspective' => ['required', 'in:financiera,clientes_interesados,procesos_internos,aprendizaje_crecimiento'],
+            'perspective' => ['required', Rule::in(array_keys(KpiDefinition::PERSPECTIVES))],
             'formula' => ['required', 'string', 'max:500'],
             'goal' => ['nullable', 'numeric'],
-            'sense' => ['required', 'in:mas_es_mejor,menos_es_mejor'],
+            'sense' => ['required', Rule::in(array_keys(KpiDefinition::SENSES))],
             'thresholds.green' => ['nullable', 'numeric'],
             'thresholds.yellow' => ['nullable', 'numeric'],
             'thresholds.red' => ['nullable', 'numeric'],
-        ]);
+        ], $code);
         $this->kpis->saveDefinition($data, $request->user());
 
         return back()->with('status', 'Indicador configurado y auditado.');
@@ -50,20 +57,64 @@ class KpiController extends Controller
     public function updateDefinition(Request $request, KpiDefinition $definition): RedirectResponse
     {
         abort_unless($request->user()?->isSuperadmin(), 403);
-        $data = $request->validate([
+        $data = $this->validateDefinition($request, [
             'name' => ['sometimes', 'required', 'string', 'max:160'],
-            'perspective' => ['sometimes', 'required', 'in:financiera,clientes_interesados,procesos_internos,aprendizaje_crecimiento'],
+            'perspective' => ['sometimes', 'required', Rule::in(array_keys(KpiDefinition::PERSPECTIVES))],
             'formula' => ['sometimes', 'required', 'string', 'max:500'],
             'goal' => ['sometimes', 'nullable', 'numeric'],
-            'sense' => ['sometimes', 'required', 'in:mas_es_mejor,menos_es_mejor'],
+            'sense' => ['sometimes', 'required', Rule::in(array_keys(KpiDefinition::SENSES))],
             'thresholds' => ['sometimes', 'required', 'array:green,yellow,red'],
             'thresholds.green' => ['nullable', 'numeric'],
             'thresholds.yellow' => ['nullable', 'numeric'],
             'thresholds.red' => ['nullable', 'numeric'],
-        ]);
+        ], $definition->code, $definition->sense);
         $this->kpis->saveDefinition($data, $request->user(), $definition);
 
         return back()->with('status', 'Configuración del indicador actualizada y auditada.');
+    }
+
+    /**
+     * Valida una definición del catálogo: la perspectiva debe ser la del indicador
+     * y, si se indican los tres umbrales, deben estar ordenados según el sentido.
+     *
+     * @param  array<string, mixed>  $rules
+     * @return array<string, mixed>
+     */
+    private function validateDefinition(Request $request, array $rules, string $code, ?string $currentSense = null): array
+    {
+        $validator = Validator::make($request->all(), $rules, [
+            'code.in' => 'Seleccione un indicador del catálogo del CMI.',
+        ], [
+            'code' => 'indicador', 'name' => 'nombre', 'perspective' => 'perspectiva', 'formula' => 'fórmula',
+            'goal' => 'meta', 'sense' => 'sentido', 'thresholds' => 'umbrales',
+            'thresholds.green' => 'umbral verde', 'thresholds.yellow' => 'umbral amarillo', 'thresholds.red' => 'umbral rojo',
+        ]);
+
+        $validator->after(function ($validator) use ($request, $code, $currentSense): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+            $expected = KpiDefinition::CATALOG[$code]['perspective'] ?? null;
+            if ($request->has('perspective') && $expected !== null && $request->input('perspective') !== $expected) {
+                $validator->errors()->add('perspective', 'El indicador pertenece a la perspectiva '.KpiDefinition::PERSPECTIVES[$expected].'.');
+            }
+
+            $limits = (array) $request->input('thresholds', []);
+            $values = array_filter([$limits['green'] ?? null, $limits['yellow'] ?? null, $limits['red'] ?? null], static fn ($value) => $value !== null && $value !== '');
+            if (count($values) !== 3) {
+                return;
+            }
+            [$green, $yellow, $red] = array_map('floatval', [$limits['green'], $limits['yellow'], $limits['red']]);
+            $sense = (string) $request->input('sense', $currentSense);
+            $ordered = $sense === 'menos_es_mejor' ? ($green < $yellow && $yellow <= $red) : ($green > $yellow && $yellow >= $red);
+            if (! $ordered) {
+                $validator->errors()->add('thresholds', $sense === 'menos_es_mejor'
+                    ? 'Con «menos es mejor» los umbrales deben cumplir verde < amarillo ≤ rojo.'
+                    : 'Con «más es mejor» los umbrales deben cumplir verde > amarillo ≥ rojo.');
+            }
+        });
+
+        return $validator->validate();
     }
 
     public function showProject(Project $project, Request $request): View
@@ -72,7 +123,7 @@ class KpiController extends Controller
         $filters = $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
-        ]);
+        ], [], ['from' => 'fecha desde', 'to' => 'fecha hasta']);
         $project->load('manager');
         $kpis = app(ScorecardService::class)->projectKpis($project);
         $definitions = KpiDefinition::all()->keyBy('code');
@@ -99,7 +150,7 @@ class KpiController extends Controller
         $filters = $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
-        ]);
+        ], [], ['from' => 'fecha desde', 'to' => 'fecha hasta']);
         $data = $exports->projectRows($project, $filters['from'] ?? null, $filters['to'] ?? null);
         $filename = 'cmi-'.$project->code;
 
@@ -141,7 +192,7 @@ class KpiController extends Controller
         $data = $request->validate([
             'activity_id' => ['required', 'string'], 'sponsor_name' => ['required', 'string', 'max:160'],
             'rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:2000'],
-        ]);
+        ], [], ['activity_id' => 'hito', 'sponsor_name' => 'nombre del sponsor', 'rating' => 'calificación', 'comment' => 'comentario']);
         $this->kpis->recordSponsorSurvey($project, $data, $request->user());
 
         return back()->with('status', 'Encuesta de sponsor registrada.');
@@ -153,7 +204,7 @@ class KpiController extends Controller
         $data = $request->validate([
             'team_member_id' => ['required', 'string'], 'description' => ['required', 'string', 'max:500'],
             'hours' => ['required', 'numeric', 'gt:0'],
-        ]);
+        ], [], ['team_member_id' => 'miembro del equipo', 'description' => 'descripción', 'hours' => 'horas']);
         $this->kpis->recordTraining($project, $data, $request->user());
 
         return back()->with('status', 'Capacitación registrada.');
@@ -163,9 +214,10 @@ class KpiController extends Controller
     {
         $this->authorize('manage', $project);
         $data = $request->validate([
-            'team_member_id' => ['required', 'string'], 'effective_at' => ['required', 'date'],
+            'team_member_id' => ['required', 'string'], 'effective_at' => ['required', 'date', 'before_or_equal:today'],
             'reason' => ['nullable', 'string', 'max:1000'],
-        ]);
+        ], ['effective_at.before_or_equal' => 'La fecha efectiva de la baja no puede ser posterior a hoy.'],
+            ['team_member_id' => 'miembro del equipo', 'effective_at' => 'fecha efectiva', 'reason' => 'motivo']);
         $this->kpis->recordDeparture($project, $data + ['change_type' => 'baja'], $request->user());
 
         return back()->with('status', 'Baja del equipo registrada.');

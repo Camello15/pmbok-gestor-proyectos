@@ -4,7 +4,7 @@
     <div class="mb-6">
         <p class="text-sm text-slate-600">{{ $project->code }} · {{ $project->name }}</p>
         <h1 class="text-2xl font-bold">Historial de valor ganado</h1>
-        <p class="mt-2 text-slate-700">Snapshots guardados por fecha de corte. Cada registro conserva la línea base y los indicadores usados en ese informe.</p>
+        <p class="mt-2 text-slate-700">Informes guardados por fecha de corte. Cada registro conserva la línea base y los indicadores usados en ese informe.</p>
     </div>
 
     <section class="card" aria-labelledby="evm-history-heading">
@@ -13,7 +13,7 @@
             @csrf
             <div>
                 <label for="cutoff_date" class="form-label">Fecha de corte</label>
-                <input id="cutoff_date" name="cutoff_date" type="date" value="{{ old('cutoff_date', now()->toDateString()) }}" required>
+                <input id="cutoff_date" name="cutoff_date" type="date" value="{{ old('cutoff_date', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required>
             </div>
             <button type="submit" class="btn-primary">Generar informe</button>
         </form>
@@ -21,7 +21,7 @@
         @if ($snapshots->isEmpty())
             <p class="text-slate-700">Todavía no hay informes de valor ganado guardados.</p>
         @else
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" role="region" aria-label="Historial EVM; desplazamiento horizontal" tabindex="0">
                 <table class="table-base">
                     <caption class="sr-only">Historial de indicadores EVM ordenado por fecha de corte descendente</caption>
                     <thead>
@@ -49,7 +49,7 @@
                                 <td>{{ $snapshot->cutoff_date->format('d/m/Y') }}</td>
                                 <td>v{{ $snapshot->baseline_version }}</td>
                                 @foreach (['bac', 'pv', 'ev', 'ac', 'cv', 'sv'] as $metric)
-                                    <td>{{ $snapshot->indicators[$metric] === null ? 'No aplica' : number_format($snapshot->indicators[$metric], 2, ',', '.') }}</td>
+                                    <td>{{ $snapshot->indicators[$metric] === null ? 'No aplica' : number_format($snapshot->indicators[$metric], 2) }}</td>
                                 @endforeach
                                 @foreach (['cpi', 'spi'] as $metric)
                                     @php($status = $snapshot->indicators[$metric.'_status'])
@@ -60,12 +60,12 @@
                                         default => 'bg-slate-100 text-slate-800',
                                     })
                                     <td>
-                                        <span>{{ $snapshot->indicators[$metric] === null ? 'No aplica' : number_format($snapshot->indicators[$metric], 3, ',', '.') }}</span>
+                                        <span>{{ $snapshot->indicators[$metric] === null ? 'No aplica' : number_format($snapshot->indicators[$metric], 3) }}</span>
                                         <span class="badge {{ $badge }}">{{ str_replace('_', ' ', ucfirst($status)) }}</span>
                                     </td>
                                 @endforeach
                                 @foreach (['eac', 'eac_alternative', 'etc', 'vac', 'tcpi'] as $metric)
-                                    <td>{{ $snapshot->indicators[$metric] === null ? 'No aplica' : number_format($snapshot->indicators[$metric], 2, ',', '.') }}</td>
+                                    <td>{{ $snapshot->indicators[$metric] === null ? 'No aplica' : number_format($snapshot->indicators[$metric], 2) }}</td>
                                 @endforeach
                             </tr>
                         @endforeach

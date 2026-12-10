@@ -16,14 +16,18 @@
 
 - [x] **T004** `CmiKpiTest` verifica perspectiva, fórmula, meta, umbrales, sentido y rechazo de acceso de gerente en el catálogo.
 - [x] **T005** Persistencia, alta/listado y acceso Superadmin del catálogo implementados y probados. No se inventaron metas/umbrales de arranque; el catálogo puede recibir definiciones autorizadas.
+  - Corrección QA (2026-12-09): el catálogo admitía códigos inexistentes (`cpii`) o en otra perspectiva (`spi` en Aprendizaje) que el CMI ignoraba en silencio. Ahora el código se elige de `KpiDefinition::CATALOG` (16 indicadores), la perspectiva se deduce del indicador y se rechaza si no coincide; las definiciones antiguas que no aplican muestran un aviso.
 - [x] **T006** Superadmin configura metas/límites; las pruebas confirman permiso, auditoría y que el semáforo se vuelve a calcular con la configuración vigente.
 - [x] **T007** Ediciones de KPI auditadas. Reglas ascendente/descendente documentadas; semáforo no disponible para sentido inválido o límites incompletos/inconsistentes.
+  - Corrección QA (2026-12-09): los umbrales desordenados se guardaban y el semáforo quedaba «no disponible» sin aviso. Alta y edición validan ahora el orden según el sentido (verde > amarillo ≥ rojo, o verde < amarillo ≤ rojo); meta y umbrales se guardan como número y los atributos de validación están en español.
 - [x] **T008** `CmiKpiTest` valida escala 1–5, asociación a hito del proyecto y rechazo fuera de rango.
 - [x] **T009** Encuestas persistidas, consultadas en las señales por proyecto y auditadas; `CmiKpiTest` pasa.
 - [x] **T010** `CmiKpiTest` valida horas positivas asociadas a miembro de 006 y rechaza miembros de otro proyecto.
 - [x] **T011** Registro y consulta de horas por proyecto implementados en `Training`/`KpiService`/`KpiController`.
+  - Corrección QA (2026-12-09): las horas llegaban como texto y `sum('hours')` devolvía 0. `KpiService` guarda horas y calificación como número y `ScorecardService` suma en PHP, también los registros antiguos guardados como texto.
 - [x] **T012** `CmiKpiTest` verifica que una baja se vincula al miembro y no se registra dos veces.
 - [x] **T013** Bajas registradas en historial separado sin alterar los miembros de 006.
+  - Corrección QA (2026-12-09): se rechaza una baja con fecha efectiva futura (validación `before_or_equal:today` y `max` en el formulario).
 - [x] **T014** `CmiKpiTest` verifica proyecto, fecha, fuente, indicadores, historial e inmutabilidad.
 - [x] **T015** Persistencia append-only e historial por proyecto implementados en `KpiSnapshot`/`KpiService`.
 
@@ -47,6 +51,7 @@
 - [x] **T031** Horas, bajas y estado no disponible de rotación se exponen en el CMI con la causa concreta; prueba de vista y servicio verifica el contrato.
 - [x] **T032** `ScorecardService` agrupa señales, semáforos configurables válidos, metas y valores no disponibles en las cuatro perspectivas, con historial de snapshots. No asigna valores por defecto.
 - [x] **T033** Vista protegida muestra valor/meta/semáforo o indisponibilidad y tendencia desde snapshots; historial ordenado completo y filtros validados de fecha mantienen aislamiento de proyecto. Encuestas conservan lecturas por hito sin promedio inventado.
+  - Corrección QA (2026-12-09): las etiquetas eran la clave con mayúsculas («Cpi», «Rotacion Porcentaje», «Clientes Interesados»). `App\Support\KpiLabel` da el nombre visible («CPI», «Rotación del equipo (%)», «Clientes e interesados») en la vista del proyecto, el inicio y las exportaciones PDF/XLSX; el catálogo muestra perspectiva, sentido y umbrales legibles en lugar de JSON.
 
 ## Fase 3: snapshots y CMI del portafolio
 
@@ -66,6 +71,13 @@
 - [x] **T044** Exportación XLSX implementada con OpenSpout y autorización por proyecto/Superadmin.
 - [x] **T045** Validación final tras los cambios: suite CMI/exportaciones 15 pruebas y 185 aserciones; regresión completa (CMI, dashboard, 005–008 e integración/unidades EVM) 180 pruebas y 1.229 aserciones, 0 fallos y 0 warnings. Pint pasa en 8 archivos; PHPStan no reporta errores; `php -l` pasa en 152 archivos; `schedule:list` registra la tarea semanal y `git diff --check`/`git diff --cached --check` pasan. Detalle en `research.md`.
 
+## Correcciones tras el recorrido QA (2026-12-09)
+
+Recorrido con datos ficticios en el proyecto QA-002 y el catálogo, como Superadmin y gerente.
+
+- **Validación:** suite completa `OK (224 tests, 1507 assertions)`; Pint PASS (201 archivos); PHPStan sin errores. Regresiones nuevas en `tests/Feature/QaRecorridoRegressionTest.php` (catálogo, umbrales, horas numéricas, baja futura).
+- **Navegador:** cambiar el umbral de «Lecciones registradas» pasa el semáforo de verde a rojo y vuelve (SC-002); encuestas, capacitaciones y bajas rechazan hito ajeno, calificación 7, horas 0, fecha futura y baja duplicada con mensajes en español; exportaciones PDF/XLSX de proyecto y portafolio devuelven 200; el gerente recibe 403 en el catálogo.
+
 ## Resumen de clasificación
 
 Avance final: 45 completas, 0 parciales y 0 pendientes/bloqueadas (45 IDs únicos). El avance ponderado es 100 %, con `(45 + 0 × 0.5) / 45`.
@@ -78,3 +90,11 @@ Avance final: 45 completas, 0 parciales y 0 pendientes/bloqueadas (45 IDs único
 - **Dependencia combinada 006/007/008:** T002, T032.
 
 Los números de tarea reflejan un orden de entrega, no autorización para trabajar contra dependencias ausentes. Las tareas de fuentes externas se inician solo cuando su contrato e implementación estén disponibles; no se crean sustitutos locales para simularlas.
+
+## Correcciones tras el recorrido integral (2026-12-09)
+
+- El catálogo de indicadores tiene acceso desde la sección «CMI del portafolio» del inicio de la PMO («Configurar indicadores»); antes solo se alcanzaba escribiendo la URL.
+- Si se rechaza una actualización de metas o umbrales, el formulario de ese indicador conserva lo escrito; ni los demás indicadores ni el formulario de alta reciben esos valores.
+- El texto del catálogo usa ≥/≤, como los mensajes de error.
+- Las encuestas al sponsor muestran la fecha como dd/mm/aaaa hh:mm y el historial de instantáneas traduce el origen («Informe EVM», «Captura semanal», «Captura manual»).
+- Cubierto por `QaRecorridoRegressionTest::test_spec010_umbrales_rechazados_conservan_lo_escrito_solo_en_su_formulario`.

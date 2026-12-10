@@ -106,7 +106,7 @@
             <div class="grid gap-4 md:grid-cols-2">
                 @foreach ($kpis['cmi_signals'] as $perspective => $indicators)
                     <article class="min-w-0 rounded border p-4">
-                        <h3 class="font-semibold">{{ str($perspective)->replace('_', ' ')->title() }}</h3>
+                        <h3 class="font-semibold">{{ \App\Support\KpiLabel::for($perspective) }}</h3>
                         <dl class="mt-2 space-y-1">
                             @foreach ($indicators as $name => $value)
                                 @if (str_ends_with($name, '_status'))
@@ -116,12 +116,12 @@
                                     @continue
                                 @endif
                                 <div class="flex justify-between gap-3 border-b py-1">
-                                    <dt class="min-w-0 flex-1 break-words">{{ str($name)->replace('_', ' ')->title() }}</dt>
+                                    <dt class="min-w-0 flex-1 break-words">{{ \App\Support\KpiLabel::for($name) }}</dt>
                                     <dd class="min-w-0 max-w-[65%] break-words text-right">
                                         @if ($name === 'encuestas_sponsor' && is_iterable($value))
                                             <ul class="text-left">
                                                 @forelse ($value as $survey)
-                                                    <li>{{ $survey['milestone'] }}: {{ $survey['rating'] }}/5 · {{ $survey['recorded_at'] }}
+                                                    <li>{{ $survey['milestone'] }}: {{ $survey['rating'] }}/5 · {{ $survey['recorded_at'] ? \Illuminate\Support\Carbon::parse($survey['recorded_at'])->format('d/m/Y H:i') : 'sin fecha' }}
                                                         @if (($survey['status'] ?? null) !== null)
                                                             <span class="rounded px-2 py-1 text-xs {{ $survey['status'] === 'verde' ? 'bg-green-100 text-green-900' : ($survey['status'] === 'amarillo' ? 'bg-amber-100 text-amber-900' : 'bg-red-100 text-red-900') }}">{{ ucfirst($survey['status']) }}</span>
                                                         @else
@@ -189,7 +189,7 @@
                     </article>
                 @endforeach
             </div>
-            <div class="mt-4 border-t pt-3" aria-labelledby="historial-cmi">
+            <section class="mt-4 border-t pt-3" aria-labelledby="historial-cmi">
                 <h3 id="historial-cmi" class="font-semibold">Instantáneas disponibles (más recientes primero)</h3>
                 <form method="get" action="{{ route('projects.cmi.full', $project) }}" class="my-3 flex flex-wrap items-end gap-3">
                     <label>Desde <input type="date" name="from" value="{{ $historyFilters['from'] ?? '' }}"></label>
@@ -201,13 +201,13 @@
                 </form>
                 @forelse ($history ?? [] as $snapshot)
                     <details class="py-1">
-                        <summary>{{ $snapshot->captured_at?->format('d/m/Y H:i') }} · {{ $snapshot->source }}</summary>
+                        <summary>{{ $snapshot->captured_at?->format('d/m/Y H:i') }} · {{ ['evm_report' => 'Informe EVM', 'weekly' => 'Captura semanal', 'manual' => 'Captura manual'][$snapshot->source] ?? $snapshot->source }}</summary>
                         <pre class="overflow-x-auto whitespace-pre-wrap text-xs">{{ json_encode($snapshot->indicators, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) }}</pre>
                     </details>
                 @empty
                     <p class="text-slate-600">Aún no hay instantáneas históricas.</p>
                 @endforelse
-            </div>
+            </section>
             @isset($milestones, $members)
                 @can('manage', $project)
                 <div class="mt-4 grid gap-4 border-t pt-4 md:grid-cols-3">
@@ -229,7 +229,7 @@
                     <form method="post" action="{{ route('projects.cmi.departures.store', $project) }}" class="space-y-2">@csrf
                         <h3 class="font-semibold">Registrar baja de equipo</h3>
                         <label class="block">Miembro <select name="team_member_id" required>@foreach ($members as $member)<option value="{{ $member->getKey() }}">{{ $member->name }}</option>@endforeach</select></label>
-                        <label class="block">Fecha efectiva <input type="date" name="effective_at" required></label>
+                        <label class="block">Fecha efectiva <input type="date" name="effective_at" max="{{ now()->toDateString() }}" required></label>
                         <label class="block">Motivo <input name="reason" maxlength="1000"></label>
                         <button class="btn-primary">Guardar baja</button>
                     </form>

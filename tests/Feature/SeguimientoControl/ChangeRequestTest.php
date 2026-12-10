@@ -311,7 +311,7 @@ class ChangeRequestTest extends TestCase
         $this->assertSame((string) $request->getKey(), $added['change_request_id']);
         $this->assertCount(1, $baseline->wbs_snapshot);
         $this->assertSame(1, $baseline->version);
-        $this->assertSame(1, AuditLog::where('action', 'seguimiento.baseline_n_mas_1_creada')->count());
+        $this->assertSame(1, AuditLog::where('action', 'seguimiento.linea_base_versionada')->count());
     }
 
     public function test_retira_entregable_wbs_existente_sin_alterar_baseline_anterior(): void
@@ -462,7 +462,7 @@ class ChangeRequestTest extends TestCase
         $this->assertSame(ChangeRequest::STATUS_PENDING, $pending->fresh()->status);
         $this->assertSame(ChangeRequest::STATUS_APPLYING, $active->fresh()->status);
         $this->assertSame(1, Baseline::where('project_id', (string) $project->getKey())->count());
-        $this->assertSame(0, AuditLog::where('action', 'seguimiento.baseline_n_mas_1_creada')->count());
+        $this->assertSame(0, AuditLog::where('action', 'seguimiento.linea_base_versionada')->count());
     }
 
     public function test_solo_superadmin_puede_resolver_y_una_solicitud_se_resuelve_una_vez(): void

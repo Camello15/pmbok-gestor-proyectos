@@ -27,4 +27,15 @@ class StoreLessonLearnedRequest extends FormRequest
             'domain' => ['required', 'string', Rule::enum(PerformanceDomain::class)],
         ];
     }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return [
+            'situation' => 'situación',
+            'what_worked_or_not' => 'qué funcionó o no',
+            'recommendation' => 'recomendación',
+            'domain' => 'dominio PMBOK',
+        ];
+    }
 }

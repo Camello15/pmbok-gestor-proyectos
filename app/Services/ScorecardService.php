@@ -133,7 +133,7 @@ class ScorecardService
     private function cmiSignals(Project $project): array
     {
         $id = (string) $project->getKey();
-        $latest = EvmSnapshot::where('project_id', $id)->orderByDesc('cutoff_date')->first();
+        $latest = EvmSnapshot::where('project_id', $id)->orderByDesc('cutoff_date')->orderByDesc('created_at')->first();
         $evm = $latest === null ? [] : ($latest->indicators ?? []);
         $pv = (float) ($latest?->inputs['pv'] ?? 0);
         $ac = (float) ($latest?->inputs['ac'] ?? 0);
@@ -199,7 +199,8 @@ class ScorecardService
             ],
             'aprendizaje_crecimiento' => [
                 'lecciones_registradas' => LessonLearned::where('project_id', $id)->count(),
-                'horas_capacitacion' => (float) Training::where('project_id', $id)->sum('hours'),
+                // Suma en PHP: tolera registros antiguos guardados como cadena, que el $sum de MongoDB ignora.
+                'horas_capacitacion' => (float) Training::where('project_id', $id)->get(['hours'])->sum(static fn (Training $training): float => (float) $training->getAttribute('hours')),
                 'bajas_registradas' => TeamChange::where('project_id', $id)->where('change_type', 'baja')->count(),
                 'rotacion_porcentaje' => null,
                 'rotacion_disponible' => false,

@@ -6,12 +6,7 @@
         <h1 class="text-2xl font-bold">Registro y seguimiento de riesgos</h1>
     </div>
 
-    @if (session('status'))
-        <p class="mb-4 rounded border border-green-300 bg-green-50 p-3 text-green-900" role="status">{{ session('status') }}</p>
-    @endif
-    @error('risk')
-        <p class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-900" role="alert">{{ $message }}</p>
-    @enderror
+    {{-- Los mensajes de estado y errores se muestran una sola vez desde layouts.app. --}}
 
     @can('manage', $project)
         <section class="card mb-6" aria-labelledby="risk-create-heading">
@@ -19,22 +14,22 @@
             <form method="POST" action="{{ route('projects.risks.store', $project) }}" class="grid gap-4 md:grid-cols-2">
                 @csrf
                 <div class="md:col-span-2">
-                    <label class="form-label" for="risk-description">Descripción</label>
+                    <label class="form-label" for="risk-description">Descripción <span aria-hidden="true" class="text-red-700">*</span></label>
                     <textarea class="form-input" id="risk-description" name="description" required>{{ old('description') }}</textarea>
                     @error('description')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="form-label" for="risk-category">Categoría</label>
+                    <label class="form-label" for="risk-category">Categoría <span aria-hidden="true" class="text-red-700">*</span></label>
                     <select class="form-input" id="risk-category" name="category" required>
                         <option value="">Seleccione</option>
-                        @foreach (\App\Models\Risk::CATEGORIES as $category)
-                            <option value="{{ $category }}" @selected(old('category') === $category)>{{ ucfirst($category) }}</option>
+                        @foreach (\App\Models\Risk::CATEGORIES as $value => $label)
+                            <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
                     @error('category')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="form-label" for="risk-status">Estado</label>
+                    <label class="form-label" for="risk-status">Estado <span aria-hidden="true" class="text-red-700">*</span></label>
                     <select class="form-input" id="risk-status" name="status" required>
                         <option value="">Seleccione</option>
                         @foreach (\App\Models\Risk::STATUSES as $value => $label)
@@ -44,17 +39,17 @@
                     @error('status')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="form-label" for="risk-probability">Probabilidad (1–5)</label>
+                    <label class="form-label" for="risk-probability">Probabilidad (1–5) <span aria-hidden="true" class="text-red-700">*</span></label>
                     <input class="form-input" id="risk-probability" name="probability" type="number" min="1" max="5" step="1" value="{{ old('probability') }}" required>
                     @error('probability')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="form-label" for="risk-impact">Impacto (1–5)</label>
+                    <label class="form-label" for="risk-impact">Impacto (1–5) <span aria-hidden="true" class="text-red-700">*</span></label>
                     <input class="form-input" id="risk-impact" name="impact" type="number" min="1" max="5" step="1" value="{{ old('impact') }}" required>
                     @error('impact')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="form-label" for="risk-response-strategy">Respuesta</label>
+                    <label class="form-label" for="risk-response-strategy">Respuesta <span aria-hidden="true" class="text-red-700">*</span></label>
                     <select class="form-input" id="risk-response-strategy" name="response_strategy" required>
                         <option value="">Seleccione</option>
                         @foreach (\App\Models\Risk::RESPONSE_STRATEGIES as $strategy)
@@ -64,17 +59,17 @@
                     @error('response_strategy')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="form-label" for="risk-owner">Responsable</label>
+                    <label class="form-label" for="risk-owner">Responsable <span aria-hidden="true" class="text-red-700">*</span></label>
                     <input class="form-input" id="risk-owner" name="owner" value="{{ old('owner') }}" required>
                     @error('owner')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="form-label" for="risk-trigger">Disparador</label>
+                    <label class="form-label" for="risk-trigger">Disparador <span aria-hidden="true" class="text-red-700">*</span></label>
                     <input class="form-input" id="risk-trigger" name="trigger" value="{{ old('trigger') }}" required>
                     @error('trigger')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <div class="md:col-span-2">
-                    <label class="form-label" for="risk-response-plan">Plan de respuesta</label>
+                    <label class="form-label" for="risk-response-plan">Plan de respuesta <span aria-hidden="true" class="text-red-700">*</span></label>
                     <textarea class="form-input" id="risk-response-plan" name="response_plan" required>{{ old('response_plan') }}</textarea>
                     @error('response_plan')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
@@ -98,9 +93,9 @@
                             <span class="badge bg-slate-100 text-slate-800">{{ $risk->statusLabel() }}</span>
                         </div>
                         <dl class="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
-                            <div><dt class="inline font-semibold">Categoría:</dt> <dd class="inline">{{ ucfirst($risk->category) }}</dd></div>
+                            <div><dt class="inline font-semibold">Categoría:</dt> <dd class="inline">{{ \App\Models\Risk::CATEGORIES[$risk->category] ?? ucfirst($risk->category) }}</dd></div>
                             <div><dt class="inline font-semibold">Probabilidad × impacto:</dt> <dd class="inline">{{ $risk->probability }} × {{ $risk->impact }} = {{ $risk->severity }}</dd></div>
-                            <div><dt class="inline font-semibold">Nivel:</dt> <dd class="inline">{{ $risk->severity_level ? ucfirst($risk->severity_level) : 'Sin rango definido en la Spec 006' }}</dd></div>
+                            <div><dt class="inline font-semibold">Nivel:</dt> <dd class="inline">{{ $risk->severity_level ? ucfirst($risk->severity_level) : 'Sin nivel definido' }}</dd></div>
                             <div><dt class="inline font-semibold">Responsable:</dt> <dd class="inline">{{ $risk->owner }}</dd></div>
                             <div><dt class="inline font-semibold">Respuesta:</dt> <dd class="inline">{{ ucfirst($risk->response_strategy) }} · {{ $risk->response_plan }}</dd></div>
                             <div><dt class="inline font-semibold">Disparador:</dt> <dd class="inline">{{ $risk->trigger }}</dd></div>

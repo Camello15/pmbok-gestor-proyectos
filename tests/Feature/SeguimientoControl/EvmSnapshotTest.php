@@ -9,6 +9,7 @@ use App\Models\EvmSnapshot;
 use App\Models\Project;
 use App\Models\User;
 use App\Services\EvmSnapshotService;
+use App\Services\ScorecardService;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 use LogicException;
@@ -52,6 +53,24 @@ class EvmSnapshotTest extends TestCase
         $this->assertCount(2, $history);
         $this->assertSame(['2026-12-01', '2026-11-01'], $history->map(fn (EvmSnapshot $snapshot) => $snapshot->cutoff_date->toDateString())->all());
         $this->assertSame(2, EvmSnapshot::where('project_id', (string) $project->getKey())->count());
+    }
+
+    public function test_con_la_misma_fecha_de_corte_el_informe_mas_reciente_va_primero_y_alimenta_el_cmi(): void
+    {
+        $manager = $this->gerente();
+        $project = $this->projectFor($manager);
+
+        Carbon::setTestNow('2026-12-09 10:00:00');
+        $this->recordSnapshot($project, $this->baselineFor($project), '2026-12-09', 50_000, 40_000, 45_000, $manager);
+        Carbon::setTestNow('2026-12-09 10:05:00');
+        $this->recordSnapshot($project, $this->baselineFor($project, 2), '2026-12-09', 50_000, 90_000, 45_000, $manager);
+        Carbon::setTestNow();
+
+        $history = app(EvmSnapshotService::class)->history($project);
+        $this->assertSame([2, 1], $history->map(fn (EvmSnapshot $snapshot) => $snapshot->baseline_version)->all());
+
+        $cpi = app(ScorecardService::class)->projectKpis($project)['cmi_signals']['financiera']['cpi'];
+        $this->assertEqualsWithDelta(2.0, $cpi, 0.000001);
     }
 
     public function test_rechaza_actualizar_o_eliminar_un_snapshot(): void
