@@ -1,8 +1,7 @@
 <section class="card mb-6" aria-labelledby="evm-phase-heading">
     <h2 id="evm-phase-heading" class="text-lg font-semibold">Seguimiento y control</h2>
-    <p class="mt-2 text-slate-700">Consulta los informes de valor ganado que ya se hayan guardado.</p>
+    <p class="mt-2 text-slate-700">Genera informes de valor ganado a una fecha de corte y consulta los ya guardados.</p>
     <p class="mt-3"><a class="btn-secondary" href="{{ route('projects.evm.history', $project) }}">Ver historial EVM</a></p>
-    <p class="mt-3 text-sm text-slate-600">La generación de nuevos informes requiere los datos de ejecución de la Spec 007 y la regla acordada para calcular el valor planificado a la fecha de corte.</p>
 </section>
 
 <section class="card mb-6" aria-labelledby="change-requests-phase-heading">

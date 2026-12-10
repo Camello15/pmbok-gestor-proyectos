@@ -6,12 +6,7 @@
         <h1 class="text-2xl font-bold">Solicitudes de cambio</h1>
     </div>
 
-    @if (session('status'))
-        <p class="mb-4 rounded border border-green-300 bg-green-50 p-3 text-green-900" role="status">{{ session('status') }}</p>
-    @endif
-    @error('change_request')
-        <p class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-900" role="alert">{{ $message }}</p>
-    @enderror
+    {{-- Los mensajes de estado y errores se muestran una sola vez desde layouts.app. --}}
 
     @can('manage', $project)
         @if ($hasBaseline)
@@ -20,17 +15,17 @@
                 <form method="POST" action="{{ route('projects.changes.store', $project) }}" class="grid gap-4 md:grid-cols-2">
                     @csrf
                     <div class="md:col-span-2">
-                        <label class="form-label" for="description">Descripción</label>
+                        <label class="form-label" for="description">Descripción <span aria-hidden="true" class="text-red-700">*</span></label>
                         <textarea class="form-input" id="description" name="description" required>{{ old('description') }}</textarea>
                         @error('description')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div class="md:col-span-2">
-                        <label class="form-label" for="justification">Justificación</label>
+                        <label class="form-label" for="justification">Justificación <span aria-hidden="true" class="text-red-700">*</span></label>
                         <textarea class="form-input" id="justification" name="justification" required>{{ old('justification') }}</textarea>
                         @error('justification')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label class="form-label" for="type">Tipo</label>
+                        <label class="form-label" for="type">Tipo <span aria-hidden="true" class="text-red-700">*</span></label>
                         <select class="form-input" id="type" name="type" required>
                             <option value="">Seleccione</option>
                             @foreach (\App\Models\ChangeRequest::TYPES as $value => $label)
@@ -40,18 +35,22 @@
                         @error('type')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label class="form-label" for="impact_days">Impacto estimado en días</label>
-                        <input class="form-input" id="impact_days" name="impact_days" type="number" step="any" value="{{ old('impact_days') }}" required>
+                        <label class="form-label" for="impact_days">Impacto estimado en días <span aria-hidden="true" class="text-red-700">*</span></label>
+                        <input class="form-input" id="impact_days" name="impact_days" type="number" min="0" step="1" value="{{ old('impact_days') }}" required>
                         @error('impact_days')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label class="form-label" for="impact_cost">Impacto estimado en costo</label>
-                        <input class="form-input" id="impact_cost" name="impact_cost" type="number" step="any" value="{{ old('impact_cost') }}" required>
+                        <label class="form-label" for="impact_cost">Impacto estimado en costo <span aria-hidden="true" class="text-red-700">*</span></label>
+                        <input class="form-input" id="impact_cost" name="impact_cost" type="number" min="0" step="any" value="{{ old('impact_cost') }}" required>
                         @error('impact_cost')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label class="form-label" for="affected_deliverables">Entregables afectados (uno por línea)</label>
-                        <textarea class="form-input" id="affected_deliverables" name="affected_deliverables_text">{{ old('affected_deliverables_text') }}</textarea>
+                        <label class="form-label" for="affected_deliverables">Entregables afectados (uno por línea) <span aria-hidden="true" class="text-red-700">*</span></label>
+                        @php($baselineActivityNames = collect($baseline?->activities ?? [])->pluck('name')->filter()->unique()->values())
+                        <textarea class="form-input" id="affected_deliverables" name="affected_deliverables_text" aria-describedby="affected_deliverables_hint" required>{{ old('affected_deliverables_text') }}</textarea>
+                        <p id="affected_deliverables_hint" class="text-sm text-slate-600">Si el impacto en días es mayor que 0, escriba el nombre exacto de cada actividad de la línea base vigente que se desplaza{{ $baselineActivityNames->isNotEmpty() ? ': '.$baselineActivityNames->implode('; ') : '' }}.</p>
+                        @error('affected_deliverables')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
+                        @error('affected_deliverables.*')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <fieldset class="md:col-span-2 rounded border border-slate-300 p-4">
                         <legend class="px-2 font-semibold">Operación de alcance (solo para cambios de alcance)</legend>
@@ -149,7 +148,7 @@
                             @if ($change->scope_change['target_ref'] ?? null)<p>Objetivo: {{ $change->scope_change['target_ref'] }}</p>@endif
                             @if ($change->scope_change['new_item'] ?? null)<p>Nuevo entregable: {{ $change->scope_change['new_item']['code'] ?? '' }} · {{ $change->scope_change['new_item']['name'] ?? $change->scope_change['new_item']['title'] ?? '' }}</p>@endif
                         @endif
-                        @if ($change->applied_baseline_version)<p>Baseline aplicada: v{{ $change->applied_baseline_version }}</p>@endif
+                        @if ($change->applied_baseline_version)<p>Línea base aplicada: v{{ $change->applied_baseline_version }}</p>@endif
                         @if ($change->decision_comment)<p>Comentario de aprobación: {{ $change->decision_comment }}</p>@endif
                         @if ($change->rejection_reason)<p>Motivo de rechazo: {{ $change->rejection_reason }}</p>@endif
 
@@ -157,14 +156,14 @@
                             <div class="mt-4 grid gap-4 md:grid-cols-2">
                                 <form method="POST" action="{{ route('projects.changes.approve', [$project, $change]) }}" class="space-y-2">
                                     @csrf
-                                    <label class="form-label" for="approve-comment-{{ $change->getKey() }}">Comentario de aprobación</label>
+                                    <label class="form-label" for="approve-comment-{{ $change->getKey() }}">Comentario de aprobación <span aria-hidden="true" class="text-red-700">*</span></label>
                                     <textarea class="form-input" id="approve-comment-{{ $change->getKey() }}" name="comment" required>{{ $change->decision_comment }}</textarea>
                                     <button class="btn-primary" type="submit">{{ $change->status === \App\Models\ChangeRequest::STATUS_APPLYING ? 'Reintentar recuperación' : 'Aprobar solicitud' }}</button>
                                 </form>
                                 @if ($change->status === \App\Models\ChangeRequest::STATUS_PENDING)
                                     <form method="POST" action="{{ route('projects.changes.reject', [$project, $change]) }}" class="space-y-2">
                                         @csrf
-                                        <label class="form-label" for="reject-reason-{{ $change->getKey() }}">Motivo de rechazo</label>
+                                        <label class="form-label" for="reject-reason-{{ $change->getKey() }}">Motivo de rechazo <span aria-hidden="true" class="text-red-700">*</span></label>
                                         <textarea class="form-input" id="reject-reason-{{ $change->getKey() }}" name="reason" required></textarea>
                                         <button class="btn-danger" type="submit">Rechazar solicitud</button>
                                     </form>

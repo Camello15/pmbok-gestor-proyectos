@@ -4,7 +4,7 @@
     <div class="mb-6">
         <p class="text-sm text-slate-600">{{ $project->code }} · {{ $project->name }}</p>
         <h1 class="text-2xl font-bold">Historial de valor ganado</h1>
-        <p class="mt-2 text-slate-700">Snapshots guardados por fecha de corte. Cada registro conserva la línea base y los indicadores usados en ese informe.</p>
+        <p class="mt-2 text-slate-700">Informes guardados por fecha de corte. Cada registro conserva la línea base y los indicadores usados en ese informe.</p>
     </div>
 
     <section class="card" aria-labelledby="evm-history-heading">
@@ -13,7 +13,7 @@
             @csrf
             <div>
                 <label for="cutoff_date" class="form-label">Fecha de corte</label>
-                <input id="cutoff_date" name="cutoff_date" type="date" value="{{ old('cutoff_date', now()->toDateString()) }}" required>
+                <input id="cutoff_date" name="cutoff_date" type="date" value="{{ old('cutoff_date', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required>
             </div>
             <button type="submit" class="btn-primary">Generar informe</button>
         </form>

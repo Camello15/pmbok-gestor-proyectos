@@ -133,7 +133,7 @@ class ScorecardService
     private function cmiSignals(Project $project): array
     {
         $id = (string) $project->getKey();
-        $latest = EvmSnapshot::where('project_id', $id)->orderByDesc('cutoff_date')->first();
+        $latest = EvmSnapshot::where('project_id', $id)->orderByDesc('cutoff_date')->orderByDesc('created_at')->first();
         $evm = $latest === null ? [] : ($latest->indicators ?? []);
         $pv = (float) ($latest?->inputs['pv'] ?? 0);
         $ac = (float) ($latest?->inputs['ac'] ?? 0);

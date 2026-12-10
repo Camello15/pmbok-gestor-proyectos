@@ -82,6 +82,8 @@ class EvmSnapshotService
     {
         return EvmSnapshot::where('project_id', (string) $project->getKey())
             ->orderByDesc('cutoff_date')
+            // Con la misma fecha de corte, el informe más reciente va primero.
+            ->orderByDesc('created_at')
             ->get();
     }
 }

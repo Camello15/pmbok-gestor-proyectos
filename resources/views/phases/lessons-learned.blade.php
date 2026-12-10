@@ -6,12 +6,7 @@
         <h1 class="text-2xl font-bold">Lecciones aprendidas en curso</h1>
     </div>
 
-    @if (session('status'))
-        <p class="mb-4 rounded border border-green-300 bg-green-50 p-3 text-green-900" role="status">{{ session('status') }}</p>
-    @endif
-    @error('lesson')
-        <p class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-900" role="alert">{{ $message }}</p>
-    @enderror
+    {{-- Los mensajes de estado y errores se muestran una sola vez desde layouts.app. --}}
 
     @can('manage', $project)
         <section class="card mb-6" aria-labelledby="lesson-create-heading">
@@ -19,22 +14,22 @@
             <form method="POST" action="{{ route('projects.lessons.store', $project) }}" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="form-label" for="lesson-situation">Situación</label>
+                    <label class="form-label" for="lesson-situation">Situación <span aria-hidden="true" class="text-red-700">*</span></label>
                     <textarea class="form-input" id="lesson-situation" name="situation" required>{{ old('situation') }}</textarea>
                     @error('situation')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="form-label" for="lesson-outcome">Qué funcionó o no</label>
+                    <label class="form-label" for="lesson-outcome">Qué funcionó o no <span aria-hidden="true" class="text-red-700">*</span></label>
                     <textarea class="form-input" id="lesson-outcome" name="what_worked_or_not" required>{{ old('what_worked_or_not') }}</textarea>
                     @error('what_worked_or_not')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="form-label" for="lesson-recommendation">Recomendación</label>
+                    <label class="form-label" for="lesson-recommendation">Recomendación <span aria-hidden="true" class="text-red-700">*</span></label>
                     <textarea class="form-input" id="lesson-recommendation" name="recommendation" required>{{ old('recommendation') }}</textarea>
                     @error('recommendation')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="form-label" for="lesson-domain">Dominio PMBOK</label>
+                    <label class="form-label" for="lesson-domain">Dominio PMBOK <span aria-hidden="true" class="text-red-700">*</span></label>
                     <select class="form-input" id="lesson-domain" name="domain" required>
                         <option value="">Seleccione</option>
                         @foreach (\App\Enums\PerformanceDomain::cases() as $domain)

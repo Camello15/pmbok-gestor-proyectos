@@ -4,8 +4,10 @@ namespace App\Http\Requests\Seguimiento;
 
 use App\Models\ChangeRequest as ChangeRequestModel;
 use App\Models\Project;
+use App\Services\ChangeRequestService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class StoreChangeRequest extends FormRequest
 {
@@ -80,6 +82,59 @@ class StoreChangeRequest extends FormRequest
             'scope_change.new_item.priority' => [$needsItem && $kind === 'backlog' ? 'required' : 'prohibited', Rule::in(['alta', 'media', 'baja'])],
             'scope_change.new_item.story_points' => [$needsItem && $kind === 'backlog' ? 'required' : 'prohibited', 'integer', 'min:1'],
             'scope_change.new_item.order' => ['nullable', 'integer', 'min:1'],
+        ];
+    }
+
+    /**
+     * Comprueba al registrar, y no solo al aprobar, que un impacto en días
+     * identifica actividades de la línea base vigente por nombre exacto.
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty() || (int) $this->input('impact_days') <= 0) {
+                return;
+            }
+
+            /** @var Project $project */
+            $project = $this->route('project');
+            $baseline = app(ChangeRequestService::class)->latestBaseline($project);
+            $activities = $baseline === null ? [] : ($baseline->activities ?? []);
+            $names = array_map(static fn (array $activity): string => (string) ($activity['name'] ?? ''), $activities);
+            $counts = array_count_values($names);
+
+            foreach ((array) $this->input('affected_deliverables', []) as $target) {
+                if (($counts[(string) $target] ?? 0) !== 1) {
+                    $validator->errors()->add(
+                        'affected_deliverables',
+                        "La actividad afectada '{$target}' no coincide de forma única con la línea base vigente. Escriba el nombre exacto de la actividad.",
+                    );
+                }
+            }
+        }];
+    }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return [
+            'description' => 'descripción',
+            'justification' => 'justificación',
+            'type' => 'tipo',
+            'impact_days' => 'impacto en días',
+            'impact_cost' => 'impacto en costo',
+            'affected_deliverables' => 'entregables afectados',
+            'affected_deliverables.*' => 'entregable afectado',
+            'scope_change.operation' => 'operación de alcance',
+            'scope_change.kind' => 'tipo de elemento',
+            'scope_change.target_ref' => 'elemento de la línea base',
+            'scope_change.new_item' => 'nuevo elemento',
+            'scope_change.new_item.code' => 'código',
+            'scope_change.new_item.name' => 'nombre',
+            'scope_change.new_item.title' => 'título',
+            'scope_change.new_item.deliverable_description' => 'descripción del entregable',
+            'scope_change.new_item.priority' => 'prioridad',
+            'scope_change.new_item.story_points' => 'story points',
         ];
     }
 }
