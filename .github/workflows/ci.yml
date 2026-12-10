@@ -121,7 +121,7 @@ jobs:
         id: scan
         if: env.SONAR_TOKEN != ''
         continue-on-error: true
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v8
       - name: Estado del Quality Gate
         id: gate
         run: |
