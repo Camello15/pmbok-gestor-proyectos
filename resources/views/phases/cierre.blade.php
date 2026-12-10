@@ -61,7 +61,7 @@
     </div>
 
     @if (! $checklist['can_confirm'])
-        <div role="note" class="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+        <div id="cierre-bloqueo" role="note" class="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
             <strong>Confirmación formal bloqueada:</strong> {{ implode(' ', $checklist['blocking_reasons']) }}
         </div>
     @endif
@@ -74,9 +74,14 @@
         <form method="POST" action="{{ route('projects.closure.formal-acceptance', $project) }}" class="space-y-3">
             @csrf
             <x-field name="note" label="Observaciones de conformidad del cliente (opcional)" :value="$closure->formal_acceptance_note" />
-            <button type="submit" class="btn-primary" @disabled(! $checklist['can_confirm'])>
-                Confirmar aceptación formal
-            </button>
+            @if ($checklist['can_confirm'])
+                <button type="submit" class="btn-primary">Confirmar aceptación formal</button>
+            @else
+                {{-- aria-disabled en lugar de disabled: el botón sigue recibiendo el foco y anuncia el motivo del bloqueo. --}}
+                <button type="button" class="btn-primary cursor-not-allowed opacity-60" aria-disabled="true" aria-describedby="cierre-bloqueo">
+                    Confirmar aceptación formal
+                </button>
+            @endif
         </form>
     @endif
 </section>
@@ -218,8 +223,10 @@
                 @csrf
                 <x-field name="comment" label="Comentario de la decisión de cierre" type="textarea" required />
                 <div class="flex gap-2">
-                    <button type="submit" name="decision" value="aprobar" class="btn-primary">Aprobar cierre y archivar</button>
-                    <button type="submit" name="decision" value="rechazar" class="btn-danger">Rechazar cierre</button>
+                    <button type="submit" name="decision" value="aprobar" class="btn-primary"
+                            data-confirm="¿Aprobar el cierre de {{ $project->code }}? El proyecto quedará archivado en solo lectura y no se podrá reabrir.">Aprobar cierre y archivar</button>
+                    <button type="submit" name="decision" value="rechazar" class="btn-danger"
+                            data-confirm="¿Rechazar el cierre de {{ $project->code }}? El proyecto seguirá en la fase de Cierre y el gerente verá su comentario.">Rechazar cierre</button>
                 </div>
             </form>
         @else

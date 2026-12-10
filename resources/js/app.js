@@ -1,9 +1,14 @@
 import Chart from 'chart.js/auto';
 
 // Confirmación antes de acciones destructivas o irreversibles (heurística de Nielsen n.º 5).
+// El botón que envía el formulario puede llevar su propio data-confirm (p. ej., aprobar o rechazar).
 document.addEventListener('submit', (event) => {
     const form = event.target;
-    if (form instanceof HTMLFormElement && form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+    if (!(form instanceof HTMLFormElement)) {
+        return;
+    }
+    const message = event.submitter?.dataset.confirm || form.dataset.confirm;
+    if (message && !window.confirm(message)) {
         event.preventDefault();
     }
 });
