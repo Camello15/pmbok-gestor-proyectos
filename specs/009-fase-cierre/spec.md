@@ -1,7 +1,7 @@
 # Especificación: Fase de Cierre
 
 **Rama:** `009-fase-cierre` · **Responsable:** Cristina Feijo · **Iteración:** 3 · **Depende de:** 008
-**Estado:** ✅ Especificada y aclarada → **siguiente paso: `/speckit.plan`** (cuando 008 esté integrada)
+**Estado:** ✅ Implementada e integrada (plan y tareas en esta carpeta)
 **Dominios PMBOK 7:** Entrega · Medición
 **Entrada:** "Para cerrar un proyecto el gerente debe confirmar que todos los entregables fueron aceptados…" (plan.md §4, spec 009)
 

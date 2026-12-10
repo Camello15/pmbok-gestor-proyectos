@@ -25,7 +25,7 @@ Formato: `[ID] [P?] [Historia] Descripción` · `[P]` = paralelizable · `[X]` =
 - [X] T014 [US1] `sonar-project.properties` y job de SonarQube con Quality Gate bloqueante
 - [X] T015 [P] [US1] `.github/scripts/summarize_tests.py`
 - [X] T016 [P] [US1] `.github/scripts/pr_comment.py` y job `pr-comment` con comentario fijo
-- [ ] T017 [US1] **Manual, dueño del repo:** crear `SONAR_TOKEN` y la protección de rama (ver quickstart.md)
+- [X] T017 [US1] **Manual, dueño del repo:** crear `SONAR_TOKEN` y la protección de rama (ver quickstart.md). **Evidencia (2026-12-10):** `SONAR_TOKEN` creado; Automatic Analysis desactivado en SonarCloud; `main` exige los checks "Build y análisis estático", "Tests y cobertura" y "SonarQube Quality Gate"; Quality Gate aprobado en los PR #17 y #18.
 
 ## Fase 5 · Pulido
 - [X] T018 README con instalación, variables de entorno y usuarios demo

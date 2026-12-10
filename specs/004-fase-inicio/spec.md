@@ -1,7 +1,7 @@
 # Especificación: Fase de Inicio
 
 **Rama:** `004-fase-inicio` · **Responsable:** Cristina Feijo · **Iteración:** 1 (MVP) · **Depende de:** 003
-**Estado:** ✅ Especificada y aclarada → **siguiente paso: `/speckit.plan`**
+**Estado:** ✅ Implementada e integrada (plan y tareas en esta carpeta)
 **Dominios PMBOK 7:** Interesados · Enfoque de desarrollo y ciclo de vida
 **Entrada:** "En la fase de Inicio, el gerente de proyecto debe elaborar el acta de constitución del proyecto…" (plan.md §4, spec 004)
 
@@ -15,7 +15,7 @@ Como gerente quiero redactar el acta de constitución para formalizar el proyect
 4. **Dado** un acta en borrador completa, **cuando** el gerente la envía al sponsor, **entonces** pasa a "pendiente de aprobación" y ya no se puede editar.
 
 ### Historia 2 · Registrar interesados y verlos en la matriz poder/interés (P1)
-1. **Dado** un proyecto en Inicio, **cuando** el gerente registra un interesado con nombre, rol u organización, poder (alto o bajo), interés (alto o bajo) y estrategia de involucramiento, **entonces** aparece en la lista y en el cuadrante correcto de la matriz.
+1. **Dado** un proyecto en Inicio, **cuando** el gerente registra un interesado con nombre, rol u organización, poder (1-5), interés (1-5; ≥ 3 cuenta como alto) y estrategia de involucramiento, **entonces** aparece en la lista y en el cuadrante correcto de la matriz.
 2. **Dado** la matriz, **cuando** se consulta, **entonces** muestra 4 cuadrantes: gestionar de cerca (poder alto, interés alto), mantener satisfecho, mantener informado y monitorear.
 3. **Dado** un interesado, **cuando** se edita o elimina, **entonces** queda auditado (al eliminarlo se pide confirmación).
 

@@ -1,7 +1,7 @@
 # Especificación: CMI básico de proyecto y de portafolio
 
 **Rama:** `005-cmi-basico` · **Responsable:** Bryan Villa · **Iteración:** 1 (cierre del MVP) · **Depende de:** 003 (y 004 para datos de Inicio)
-**Estado:** T003–T021 implementadas y verificadas. SC-002 mantiene el umbral original `< 1 s`; su interpretación acordada y el resultado de T021 constan abajo y en `tasks.md`. T022 sigue pendiente de un Quality Gate real de SonarQube aplicable a la rama.
+**Estado:** T003–T021 implementadas y verificadas. SC-002 mantiene el umbral original `< 1 s`; su interpretación acordada y el resultado de T021 constan abajo y en `tasks.md`. T022 completa: el Quality Gate de SonarCloud aprobó el pipeline de `main` (2026-12-10).
 **Entrada:** "Cada gerente necesita un cuadro de mando integral por proyecto que muestre de un vistazo la fase actual…" (plan.md §4, spec 005)
 
 ## Escenarios de usuario y pruebas

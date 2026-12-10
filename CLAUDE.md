@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Proyecto académico (UTPL): aplicación Laravel 12 + MongoDB para gestionar proyectos de software según el PMBOK 7. Se construye con **Spec-Driven Development (GitHub Spec Kit)**: roadmap en `plan.md`, constitución en `.specify/memory/constitution.md`, una carpeta por spec en `specs/NNN-nombre/`.
 
-- Integradas: Specs 001–012. Specs 008 y 010 están funcionalmente cerradas.
-- Pendientes de cierre/verificación: Spec 005 (T021/T022) y Spec 012 (T005/T012; revisión móvil y teclado parcial, herramientas de desarrollo ausentes); consulta `specs/*/tasks.md` y `docs/REPARTO.md`.
+- Integradas y cerradas: Specs 001–012 (detalle en `specs/*/tasks.md` y `docs/REPARTO.md`).
+- Pendiente: revisión de accesibilidad de la pantalla de Cierre (spec 012) y la tarea opcional de Alertmanager (spec 011, T016).
 
 ## Comandos
 ```bash
@@ -50,4 +50,3 @@ npx skills add <url-del-repo> --skill <nombre> -a claude-code -y
 | `pmbok-project-management` | zzafergok/skills | Inicio, planificación, riesgos, cambios, seguimiento y cierre de proyectos |
 | `senior-architect` | alirezarezvani/claude-skills | Decisiones de arquitectura, ADRs, diagramas Mermaid (incluye scripts Python en `scripts/`) |
 | `modern-web-guidance` | GoogleChrome/modern-web-guidance | Buenas prácticas actuales de HTML/CSS/JS del lado del cliente |
-| `chrome-extensions` | GoogleChrome/modern-web-guidance | Extensiones de Chrome con Manifest V3 |
