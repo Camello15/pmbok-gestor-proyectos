@@ -148,6 +148,20 @@ class QaRecorridoRegressionTest extends TestCase
             ->assertSee('Aprendizaje y crecimiento')->assertSee('Más es mejor')->assertDontSee('mas_es_mejor ·', false);
     }
 
+    public function test_spec005_el_dashboard_usa_singular_y_textos_en_espanol(): void
+    {
+        $manager = $this->gerente();
+        Project::factory()->managedBy($manager)->create();
+
+        $this->actingAs($manager)->get(route('dashboard'))->assertOk()
+            ->assertSee('1 proyecto asignado.')->assertDontSee('1 proyectos asignados');
+
+        $this->actingAs($this->superadmin())->get(route('dashboard'))->assertOk()
+            ->assertSee('1 proyecto en el portafolio.')
+            ->assertSee(route('cmi.indicators.index'), false)
+            ->assertDontSee('snapshots')->assertDontSee('score CMI');
+    }
+
     public function test_spec008_textos_de_seguimiento_sin_ingles_ni_referencias_internas(): void
     {
         $manager = $this->gerente();

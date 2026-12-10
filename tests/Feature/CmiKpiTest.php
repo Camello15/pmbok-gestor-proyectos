@@ -480,7 +480,7 @@ class CmiKpiTest extends TestCase
 
         $this->actingAs($manager)->get('/')->assertOk()->assertSee('CMI del portafolio · señales disponibles por proyecto')
             ->assertSee('Proyecto visible')->assertDontSee('Proyecto privado');
-        $this->assertStringContainsString('BAC total disponible', $this->get('/')->getContent());
+        $this->assertStringContainsString('BAC total de los informes EVM guardados', $this->get('/')->getContent());
         $this->assertStringContainsString('1/2 proyectos con fuente', $this->get('/')->getContent());
     }
 }

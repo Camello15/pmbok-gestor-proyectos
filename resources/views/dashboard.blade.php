@@ -19,7 +19,7 @@
     @if ($user->isSuperadmin())
         <section class="mb-6" aria-labelledby="proyectos-estado">
             <h2 id="proyectos-estado" class="mb-3 text-lg font-semibold">Proyectos por estado</h2>
-            <p class="mb-3 text-slate-700">{{ $portfolio['total_projects'] }} proyectos en el portafolio.</p>
+            <p class="mb-3 text-slate-700">{{ $portfolio['total_projects'] }} {{ $portfolio['total_projects'] === 1 ? 'proyecto' : 'proyectos' }} en el portafolio.</p>
             <dl class="grid gap-3 sm:grid-cols-3">
                 @foreach (\App\Enums\ProjectStatus::cases() as $status)
                     <div class="card">
@@ -48,7 +48,7 @@
     @else
         <section class="card mb-6" aria-labelledby="resumen-proyectos">
             <h2 id="resumen-proyectos" class="mb-2 text-lg font-semibold">Mis proyectos</h2>
-            <p class="text-slate-700">{{ $portfolio['total_projects'] }} proyectos asignados.</p>
+            <p class="text-slate-700">{{ $portfolio['total_projects'] }} {{ $portfolio['total_projects'] === 1 ? 'proyecto asignado' : 'proyectos asignados' }}.</p>
         </section>
     @endif
 
@@ -81,15 +81,15 @@
 
     <section class="card mb-6 overflow-x-auto" aria-labelledby="cmi-portafolio-fuentes">
         <h2 id="cmi-portafolio-fuentes" class="mb-3 text-lg font-semibold">CMI del portafolio · señales disponibles por proyecto</h2>
-        <p class="mb-3 text-sm text-slate-600">Se muestran valores de origen por proyecto, cobertura de indicadores y los agregados financieros disponibles. El score CMI solo se calcula con indicadores semaforizados en las cuatro perspectivas.</p>
+        <p class="mb-3 text-sm text-slate-600">Se muestran valores de origen por proyecto, cobertura de indicadores y los agregados financieros disponibles. La puntuación del CMI solo se calcula con indicadores semaforizados en las cuatro perspectivas.</p>
         @php($financialTotals = $portfolio['cmi_financial_totals'])
         <dl class="mb-4 grid gap-3 sm:grid-cols-2">
             <div class="rounded border p-3">
-                <dt class="text-sm text-slate-600">BAC total disponible en snapshots EVM</dt>
+                <dt class="text-sm text-slate-600">BAC total de los informes EVM guardados</dt>
                 <dd class="font-semibold">{{ \App\Support\KpiFormat::value($financialTotals['bac'] ?? null) }} · {{ $financialTotals['bac_projects'] }}/{{ $financialTotals['portfolio_projects'] }} proyectos con fuente</dd>
             </div>
             <div class="rounded border p-3">
-                <dt class="text-sm text-slate-600">AC total disponible en snapshots EVM</dt>
+                <dt class="text-sm text-slate-600">AC total de los informes EVM guardados</dt>
                 <dd class="font-semibold">{{ $financialTotals['ac'] ?? 'Sin datos verificables' }} · {{ $financialTotals['ac_projects'] }}/{{ $financialTotals['portfolio_projects'] }} proyectos con fuente</dd>
             </div>
         </dl>
@@ -145,7 +145,7 @@
     @if ($user->isSuperadmin())
         <section class="card mb-6 overflow-x-auto" aria-labelledby="ranking-cmi-portafolio">
             <h2 id="ranking-cmi-portafolio" class="mb-3 text-lg font-semibold">Ranking de salud CMI</h2>
-            <p class="mb-3 text-sm text-slate-600">Solo participan proyectos con al menos un KPI semaforizado en las cuatro perspectivas. Cada perspectiva pesa 25 %; los indicadores sin semáforo no se convierten en cero.</p>
+            <p class="mb-3 text-sm text-slate-600">Solo participan proyectos con al menos un indicador semaforizado en las cuatro perspectivas. Cada perspectiva pesa 25 %; los indicadores sin semáforo no se convierten en cero.</p>
             @if (count($portfolio['cmi_ranked_projects']) > 0)
                 <table class="w-full text-left">
                     <thead><tr class="border-b"><th class="px-2 py-2">Puesto</th><th class="px-2 py-2">Proyecto</th><th class="px-2 py-2">Score</th><th class="px-2 py-2">Cobertura por perspectiva</th></tr></thead>
