@@ -141,6 +141,11 @@ class ExecutionService
         $percentProvided = array_key_exists('percent_complete', $data) && $data['percent_complete'] !== null && $data['percent_complete'] !== '';
         $requestedPercent = $percentProvided ? (int) $data['percent_complete'] : (int) $task->percent_complete;
 
+        // Sacar una tarea de Hecho con el 100 % la devolvería en silencio a Hecho: se explica qué hacer.
+        if ($task->status === 'hecho' && $requestedStatus !== 'hecho' && $requestedPercent >= 100) {
+            throw new DomainException('Para sacar una tarea de Hecho, baje su avance por debajo del 100 %.');
+        }
+
         [$finalStatus, $finalPercent] = $this->resolveStatusAndPercent($requestedStatus, $requestedPercent, $percentProvided);
 
         $before = [

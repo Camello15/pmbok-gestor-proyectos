@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
+    <title>{{ $title ?? 'Exportación del CMI' }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #172033; }
         h1 { font-size: 18px; margin-bottom: 16px; }

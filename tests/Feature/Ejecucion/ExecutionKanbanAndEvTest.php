@@ -108,6 +108,27 @@ class ExecutionKanbanAndEvTest extends TestCase
 
         $this->assertSame(100, $task1->fresh()->percent_complete);
 
+        // Regla caso límite: sacar una tarea de 'hecho' sin bajar el avance se rechaza con un mensaje, no se revierte en silencio
+        $this->actingAs($manager)
+            ->patch(route('projects.execution.tasks.update', [$project, $task1]), [
+                'status' => 'en_curso',
+                'responsible' => 'Elena Mora',
+                'percent_complete' => 100,
+            ])
+            ->assertSessionHasErrors(['task' => 'Para sacar una tarea de Hecho, baje su avance por debajo del 100 %.']);
+
+        $this->actingAs($manager)
+            ->patch(route('projects.execution.tasks.update', [$project, $task1]), [
+                'status' => 'en_curso',
+                'responsible' => 'Elena Mora',
+                'percent_complete' => 90,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $task1->refresh();
+        $this->assertSame('en_curso', $task1->status);
+        $this->assertSame(90, $task1->percent_complete);
+
         // Verificar historial en task_progress_log
         $logs = TaskProgressLog::where('task_id', (string) $task1->getKey())->get();
         $this->assertGreaterThanOrEqual(2, $logs->count());
