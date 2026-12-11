@@ -3,8 +3,9 @@
 # 1) Recursos front-end (Tailwind + Vite)
 FROM node:22-alpine AS assets
 WORKDIR /app
-COPY package.json ./
-RUN npm install --no-audit --no-fund
+COPY package.json package-lock.json ./
+# Versiones fijadas por el lock y sin scripts de instalación de terceros.
+RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY vite.config.js ./
 COPY resources ./resources
 RUN npm run build
@@ -27,7 +28,18 @@ COPY docker/php.ini /usr/local/etc/php/conf.d/zz-app.ini
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
-COPY . .
+# Copia explícita de lo que la aplicación necesita en ejecución (sin .env, tests, docs ni configuración de CI).
+COPY artisan composer.json composer.lock .env.example ./
+COPY app ./app
+COPY bootstrap ./bootstrap
+COPY config ./config
+COPY database ./database
+COPY docker ./docker
+COPY lang ./lang
+COPY public ./public
+COPY resources ./resources
+COPY routes ./routes
+COPY storage ./storage
 COPY --from=vendor /app/vendor ./vendor
 COPY --from=assets /app/public/build ./public/build
 RUN composer dump-autoload --optimize --no-dev \

@@ -340,12 +340,13 @@
                                             <x-field name="responsible" label="Responsable" :value="$act->responsible" required />
                                             <x-field name="start_date" label="Inicio" type="date" :value="$act->start_date" required />
                                             <x-field name="end_date" label="Fin" type="date" :value="$act->end_date" required />
-                                            <label class="inline-flex items-center gap-2 text-xs">
-                                                <input type="checkbox" name="is_milestone" value="1" @checked($act->is_milestone)> Hito
-                                            </label>
+                                            <div class="inline-flex items-center gap-2 text-xs">
+                                                <input type="checkbox" id="act-milestone-{{ $act->getKey() }}" name="is_milestone" value="1" @checked($act->is_milestone)>
+                                                <label for="act-milestone-{{ $act->getKey() }}">Hito</label>
+                                            </div>
                                             <div>
-                                                <label class="form-label">Predecesoras</label>
-                                                <select name="predecessor_ids[]" multiple class="form-input" size="3">
+                                                <label for="act-pred-{{ $act->getKey() }}" class="form-label">Predecesoras</label>
+                                                <select id="act-pred-{{ $act->getKey() }}" name="predecessor_ids[]" multiple class="form-input" size="3">
                                                     @foreach ($activities as $cand)
                                                         @if ((string) $cand->getKey() !== (string) $act->getKey())
                                                             <option value="{{ $cand->getKey() }}" @selected(in_array((string) $cand->getKey(), $act->predecessor_ids ?? [], true))>

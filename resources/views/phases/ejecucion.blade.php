@@ -81,9 +81,7 @@
                 $colTasks = $tasks->where('status', $colKey);
             @endphp
             <div class="rounded-lg border border-slate-200 bg-slate-50 p-3"
-                 data-kanban-column="{{ $colKey }}"
-                 ondragover="event.preventDefault()"
-                 ondrop="window.handleKanbanDrop && window.handleKanbanDrop(event, '{{ $colKey }}')">
+                 data-kanban-column="{{ $colKey }}">
                 <div class="mb-3 flex items-center justify-between">
                     <h3 class="font-semibold text-slate-800">{{ $colLabel }}</h3>
                     <span class="badge bg-slate-200 text-slate-800">{{ $colTasks->count() }}</span>
@@ -93,7 +91,7 @@
                     @forelse ($colTasks as $task)
                         <article class="rounded border border-slate-200 bg-white p-3 shadow-xs"
                                  draggable="{{ $canManage ? 'true' : 'false' }}"
-                                 ondragstart="event.dataTransfer.setData('text/plain', '{{ $task->getKey() }}')">
+                                 data-kanban-task="{{ $task->getKey() }}">
                             <div class="mb-1 flex items-start justify-between gap-2">
                                 <h4 class="font-semibold text-slate-900">{{ $task->title }}</h4>
                                 <span class="badge bg-blue-100 text-blue-900">{{ $task->percent_complete }} %</span>
@@ -405,8 +403,10 @@
                                 <option value="{{ $sKey }}" @selected($incident->status === $sKey)>{{ $sLabel }}</option>
                             @endforeach
                         </select>
-                        <input type="text" name="owner" value="{{ $incident->owner }}" placeholder="Responsable" class="form-input py-1 text-xs">
-                        <input type="text" name="resolution" value="{{ $incident->resolution }}" placeholder="Resolución" class="form-input py-1 text-xs">
+                        <label for="inc-owner-{{ $incident->getKey() }}" class="sr-only">Responsable</label>
+                        <input type="text" id="inc-owner-{{ $incident->getKey() }}" name="owner" value="{{ $incident->owner }}" placeholder="Responsable" class="form-input py-1 text-xs">
+                        <label for="inc-resolution-{{ $incident->getKey() }}" class="sr-only">Resolución</label>
+                        <input type="text" id="inc-resolution-{{ $incident->getKey() }}" name="resolution" value="{{ $incident->resolution }}" placeholder="Resolución" class="form-input py-1 text-xs">
                         <div class="flex items-center gap-2">
                             <input type="hidden" name="reported_by_client" value="{{ $incident->reported_by_client ? '1' : '0' }}">
                             <button type="submit" class="btn-secondary w-full py-1 text-xs">Actualizar</button>
@@ -495,17 +495,22 @@
                         <form method="POST" action="{{ route('projects.execution.client-deliverables.accept', [$project, $cd]) }}" class="space-y-2 rounded border border-emerald-200 bg-emerald-50/40 p-3">
                             @csrf
                             <h4 class="text-xs font-semibold text-emerald-900">Registrar aceptación del cliente</h4>
-                            <input type="text" name="reviewed_by" placeholder="Nombre del representante del cliente" required class="form-input py-1 text-xs">
-                            <input type="date" name="reviewed_at" value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" required class="form-input py-1 text-xs">
-                            <input type="text" name="review_comment" placeholder="Comentario de aceptación (opcional)" class="form-input py-1 text-xs">
+                            <label for="cd-accept-by-{{ $cd->getKey() }}" class="sr-only">Nombre del representante del cliente</label>
+                            <input type="text" id="cd-accept-by-{{ $cd->getKey() }}" name="reviewed_by" placeholder="Nombre del representante del cliente" required class="form-input py-1 text-xs">
+                            <label for="cd-accept-at-{{ $cd->getKey() }}" class="sr-only">Fecha de aceptación</label>
+                            <input type="date" id="cd-accept-at-{{ $cd->getKey() }}" name="reviewed_at" value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" required class="form-input py-1 text-xs">
+                            <label for="cd-accept-comment-{{ $cd->getKey() }}" class="sr-only">Comentario de aceptación (opcional)</label>
+                            <input type="text" id="cd-accept-comment-{{ $cd->getKey() }}" name="review_comment" placeholder="Comentario de aceptación (opcional)" class="form-input py-1 text-xs">
                             <button type="submit" class="btn-primary w-full py-1 text-xs">Registrar aceptación</button>
                         </form>
 
                         <form method="POST" action="{{ route('projects.execution.client-deliverables.reject', [$project, $cd]) }}" class="space-y-2 rounded border border-red-200 bg-red-50/40 p-3">
                             @csrf
                             <h4 class="text-xs font-semibold text-red-900">Registrar rechazo con motivo obligatorio</h4>
-                            <input type="text" name="reviewed_by" placeholder="Quién rechaza (opcional)" class="form-input py-1 text-xs">
-                            <input type="text" name="rejection_reason" placeholder="Motivo obligatorio del rechazo" required class="form-input py-1 text-xs">
+                            <label for="cd-reject-by-{{ $cd->getKey() }}" class="sr-only">Quién rechaza (opcional)</label>
+                            <input type="text" id="cd-reject-by-{{ $cd->getKey() }}" name="reviewed_by" placeholder="Quién rechaza (opcional)" class="form-input py-1 text-xs">
+                            <label for="cd-reject-reason-{{ $cd->getKey() }}" class="sr-only">Motivo obligatorio del rechazo</label>
+                            <input type="text" id="cd-reject-reason-{{ $cd->getKey() }}" name="rejection_reason" placeholder="Motivo obligatorio del rechazo" required class="form-input py-1 text-xs">
                             <button type="submit" class="btn-secondary w-full py-1 text-xs">Registrar rechazo</button>
                         </form>
                     </div>
@@ -518,15 +523,23 @@
 </section>
 
 <script>
-window.handleKanbanDrop = function (event, targetStatus) {
-    event.preventDefault();
-    const taskId = event.dataTransfer.getData('text/plain');
-    const form = document.getElementById('task-form-' + taskId);
-    if (!form) return;
-    const select = form.querySelector('select[name="status"]');
-    if (select) {
-        select.value = targetStatus;
-        form.submit();
+// Arrastrar y soltar es un atajo con ratón; el selector de estado de cada tarjeta es la alternativa accesible por teclado.
+document.addEventListener('dragstart', (event) => {
+    const card = event.target instanceof Element ? event.target.closest('[data-kanban-task]') : null;
+    if (card && card.getAttribute('draggable') === 'true') {
+        event.dataTransfer.setData('text/plain', card.dataset.kanbanTask);
     }
-};
+});
+document.querySelectorAll('[data-kanban-column]').forEach((column) => {
+    column.addEventListener('dragover', (event) => event.preventDefault());
+    column.addEventListener('drop', (event) => {
+        event.preventDefault();
+        const form = document.getElementById('task-form-' + event.dataTransfer.getData('text/plain'));
+        const select = form ? form.querySelector('select[name="status"]') : null;
+        if (select) {
+            select.value = column.dataset.kanbanColumn;
+            form.submit();
+        }
+    });
+});
 </script>
